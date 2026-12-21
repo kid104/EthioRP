@@ -10,6 +10,7 @@ import 'widgets/workflow_benefits_section.dart';
 import 'widgets/powerful_modules_banner.dart';
 import 'widgets/business_companion_section.dart';
 import 'widgets/trust_hub_section.dart';
+import 'widgets/ready_cte_section.dart';
 
 class LandingPage extends StatefulWidget {
   const LandingPage({super.key});
@@ -49,6 +50,7 @@ class _LandingPageState extends State<LandingPage> {
                 TrustHubSection(isDesktop: isDesktop),
                 FaqSection(isDesktop: isDesktop),
                 ContactSection(isDesktop: isDesktop),
+                ReadyCtaSection(isDesktop: isDesktop),
                 const LandingFooter(),
               ],
             ),

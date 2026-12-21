@@ -56,11 +56,18 @@ class ContactSection extends StatelessWidget {
 
   Widget _form() {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: AppTheme.bgTint,
-        borderRadius: BorderRadius.circular(14),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppTheme.borderLight),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,31 +75,131 @@ class ContactSection extends StatelessWidget {
           const Text(
             'Send us a message',
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.textDark,
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Two-column row: Full Name & Email ID
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Full Name',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    _field(hint: 'e.g. Abiye Tesfaye'),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Email ID',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    _field(hint: 'e.g. abiye@ethiorp.et'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+
+          // Mobile Number with Prefix Box
+          const Text(
+            'Mobile Number',
+            style: TextStyle(
+              fontSize: 13.5,
               fontWeight: FontWeight.w700,
               color: AppTheme.textDark,
             ),
           ),
-          const SizedBox(height: 16),
-          _field('Full Name'),
-          const SizedBox(height: 12),
-          _field('Email Address'),
-          const SizedBox(height: 12),
-          _field('Message', maxLines: 4),
-          const SizedBox(height: 16),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 72,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppTheme.borderLight),
+                ),
+                child: const Text(
+                  '+251',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textDark,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: _field(hint: 'Enter 9-digit number')),
+            ],
+          ),
+          const SizedBox(height: 18),
+
+          // Message Box
+          const Text(
+            'Message',
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.textDark,
+            ),
+          ),
+          const SizedBox(height: 6),
+          _field(hint: 'Tell us about your business needs...', maxLines: 4),
+          const SizedBox(height: 24),
+
+          // Full-width Send Button
           SizedBox(
             width: double.infinity,
+            height: 48,
             child: ElevatedButton.icon(
               onPressed: () {},
-              icon: const Icon(Icons.send_rounded, size: 16),
-              label: const Text('Send'),
+              icon: const Text(
+                'Send',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+              label: const Icon(
+                Icons.send_rounded,
+                size: 16,
+                color: Colors.white,
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryBlue,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
+                elevation: 0,
               ),
             ),
           ),
@@ -101,20 +208,36 @@ class ContactSection extends StatelessWidget {
     );
   }
 
-  Widget _field(String hint, {int maxLines = 1}) {
-    return TextField(
-      maxLines: maxLines,
-      decoration: InputDecoration(
-        hintText: hint,
-        filled: true,
-        fillColor: AppTheme.surface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppTheme.borderLight),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: AppTheme.borderLight),
+  Widget _field({required String hint, int maxLines = 1}) {
+    return SizedBox(
+      height: maxLines == 1 ? 44 : null,
+      child: TextField(
+        maxLines: maxLines,
+        style: const TextStyle(fontSize: 14, color: AppTheme.textDark),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
+          filled: true,
+          fillColor: const Color(0xFFF8FAFC),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: const BorderSide(color: AppTheme.borderLight),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: const BorderSide(color: AppTheme.borderLight),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: const BorderSide(
+              color: AppTheme.primaryBlue,
+              width: 1.5,
+            ),
+          ),
         ),
       ),
     );
@@ -136,8 +259,7 @@ class ContactSection extends StatelessWidget {
         _tile(Icons.email_outlined, 'Email Us', 'info@ethiorp.et'),
         const SizedBox(height: 12),
         _tile(Icons.phone_outlined, 'Call Us', '+251 900 000 000'),
-        const SizedBox(height: 12),
-        _tile(Icons.location_on_outlined, 'Visit Us', 'Addis Ababa, Ethiopia'),
+        
       ],
     );
   }
