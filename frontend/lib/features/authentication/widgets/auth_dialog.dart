@@ -3,6 +3,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/ethiorp_logo_text.dart';
 import '../service/auth_service.dart';
 import '../../dashboard/dashboard_screen.dart';
+import '../datasource/auth_datasource.dart';
 enum AuthMode { login, signup }
 
 class AuthDialog extends StatefulWidget {
@@ -32,6 +33,7 @@ class _AuthDialogState extends State<AuthDialog> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _authDatasource = AuthDatasource();
 
   String _selectedRole = 'Owner';
   bool _obscurePassword = true;
@@ -64,6 +66,83 @@ class _AuthDialogState extends State<AuthDialog> {
     });
   }
 
+
+
+  void _showBottomPopup(String message, {bool isError = true}) {
+    final overlay = Overlay.of(context, rootOverlay: true);
+    late OverlayEntry entry;
+
+    entry = OverlayEntry(
+      builder: (context) => Positioned(
+        left: 24,
+        right: 24,
+        bottom: 28,
+        child: Material(
+          color: Colors.transparent,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: isError
+                      ? const Color(0xFFDC2626)
+                      : AppTheme.primaryBlue,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.2),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      isError
+                          ? Icons.error_outline_rounded
+                          : Icons.check_circle_outline_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        message,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () => entry.remove(),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white70,
+                        size: 18,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    overlay.insert(entry);
+    Future.delayed(const Duration(seconds: 4), () {
+      if (entry.mounted) entry.remove();
+    });
+  }
+
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -72,12 +151,12 @@ class _AuthDialogState extends State<AuthDialog> {
     try {
       final Map<String, dynamic> result;
       if (_mode == AuthMode.login) {
-        result = await AuthService.login(
+        result = await _authDatasource.login(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
       } else {
-        result = await AuthService.register(
+        result = await _authDatasource.register(
           fullName: _nameController.text.trim(),
           businessName: _businessController.text.trim(),
           email: _emailController.text.trim(),
@@ -89,15 +168,13 @@ class _AuthDialogState extends State<AuthDialog> {
       if (!mounted) return;
       Navigator.of(context).pop();
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => DashboardShell(user: result)),
+        MaterialPageRoute(builder: (_) => DashboardScreen(user: result)),
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString().replaceFirst('Exception: ', '')),
-          backgroundColor: const Color(0xFFDC2626),
-        ),
+      _showBottomPopup(
+        e.toString().replaceFirst('Exception: ', ''),
+        isError: true,
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);

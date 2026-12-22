@@ -3,16 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import 'widgets/dashboard_sidebar.dart';
 
-class DashboardShell extends StatefulWidget {
+class DashboardScreen extends StatefulWidget {
   final Map<String, dynamic>? user;
 
-  const DashboardShell({super.key, this.user});
+  const DashboardScreen({super.key, this.user});
 
   @override
-  State<DashboardShell> createState() => _DashboardShellState();
+  State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardShellState extends State<DashboardShell> {
+class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0;
   bool _isCollapsed = false;
 
