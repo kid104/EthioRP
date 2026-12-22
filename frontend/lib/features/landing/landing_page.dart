@@ -11,6 +11,7 @@ import 'widgets/powerful_modules_banner.dart';
 import 'widgets/business_companion_section.dart';
 import 'widgets/trust_hub_section.dart';
 import 'widgets/ready_cte_section.dart';
+import '../authentication/widgets/auth_dialog.dart';
 
 class LandingPage extends StatefulWidget {
   const LandingPage({super.key});
@@ -38,8 +39,18 @@ class _LandingPageState extends State<LandingPage> {
             controller: _scrollController,
             child: Column(
               children: [
-                LandingNavbar(isDesktop: isDesktop),
-                HeroSection(isDesktop: isDesktop),
+                LandingNavbar(
+                  isDesktop: isDesktop,
+                  onGetStartedTap: () =>
+                      AuthDialog.show(context, initialMode: AuthMode.login),
+                ),
+                HeroSection(
+                  isDesktop: isDesktop,
+                  onGetStartedTap: () =>
+                      AuthDialog.show(context, initialMode: AuthMode.signup),
+                  onDemoTap: () =>
+                      AuthDialog.show(context, initialMode: AuthMode.login),
+                ),
                 WorkflowBenefitsSection(
                   isDesktop: isDesktop,
                   scrollController: _scrollController,
@@ -50,7 +61,11 @@ class _LandingPageState extends State<LandingPage> {
                 TrustHubSection(isDesktop: isDesktop),
                 FaqSection(isDesktop: isDesktop),
                 ContactSection(isDesktop: isDesktop),
-                ReadyCtaSection(isDesktop: isDesktop),
+                ReadyCtaSection(
+                  isDesktop: isDesktop,
+                  onRequestDemo: () =>
+                      AuthDialog.show(context, initialMode: AuthMode.login),
+                ),
                 const LandingFooter(),
               ],
             ),
