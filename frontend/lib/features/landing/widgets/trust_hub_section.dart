@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/ethiorp_logo_text.dart';
@@ -150,7 +150,7 @@ class _TrustHubSectionState extends State<TrustHubSection>
           Positioned.fill(
             child: AnimatedBuilder(
               animation: _controller,
-              builder: (_, __) {
+              builder: (_, _) {
                 return CustomPaint(
                   painter: _HubBeamPainter(
                     leftCount: _leftModules.length,

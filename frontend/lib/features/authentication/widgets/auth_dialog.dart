@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/ethiorp_logo_text.dart';
-import '../service/auth_service.dart';
 import '../../dashboard/dashboard_screen.dart';
 import '../datasource/auth_datasource.dart';
 enum AuthMode { login, signup }

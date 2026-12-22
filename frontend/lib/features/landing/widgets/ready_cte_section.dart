@@ -60,7 +60,7 @@ class ReadyCtaSection extends StatelessWidget {
                 'assets/images/phone_mockup.png',
                 fit: BoxFit.contain,
                 alignment: Alignment.bottomCenter,
-                errorBuilder: (_, __, ___) => const Center(
+                errorBuilder: (_, _, _) => const Center(
                   child: Icon(
                     Icons.phone_android,
                     size: 64,

@@ -154,7 +154,7 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
                               'assets/images/${item.$1}',
                               fit: BoxFit.cover,
                               alignment: Alignment.center,
-                              errorBuilder: (_, __, ___) => Center(
+                              errorBuilder: (_, _, _) => Center(
                                 child: Text(
                                   'Illustration: ${item.$1}',
                                   style: const TextStyle(
