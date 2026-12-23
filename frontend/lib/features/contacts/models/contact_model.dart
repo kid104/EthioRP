@@ -1,5 +1,6 @@
 class ContactModel {
   final int? id;
+  final int? parentId;
   final String name;
   final String contactType; // 'PERSON' or 'COMPANY'
   final String? email;
@@ -18,9 +19,11 @@ class ContactModel {
   final bool isSupplier;
   final bool active;
   final String? notes;
+  final List<ContactModel> children;
 
   const ContactModel({
     this.id,
+    this.parentId,
     required this.name,
     this.contactType = 'COMPANY',
     this.email,
@@ -39,11 +42,15 @@ class ContactModel {
     this.isSupplier = false,
     this.active = true,
     this.notes,
+    this.children = const [],
   });
 
   factory ContactModel.fromJson(Map<String, dynamic> json) {
+    final rawChildren = json['children'] as List<dynamic>?;
+    final parentMap = json['parent'] as Map<String, dynamic>?;
     return ContactModel(
       id: json['id'] as int?,
+      parentId: parentMap != null ? parentMap['id'] as int? : (json['parentId'] as int?),
       name: (json['name'] as String?) ?? '',
       contactType: (json['contactType'] as String?) ?? 'COMPANY',
       email: json['email'] as String?,
@@ -62,6 +69,12 @@ class ContactModel {
       isSupplier: (json['supplier'] as bool?) ?? (json['isSupplier'] as bool?) ?? false,
       active: (json['active'] as bool?) ?? true,
       notes: json['notes'] as String?,
+      children: rawChildren == null
+          ? const []
+          : rawChildren
+              .whereType<Map<String, dynamic>>()
+              .map(ContactModel.fromJson)
+              .toList(),
     );
   }
 

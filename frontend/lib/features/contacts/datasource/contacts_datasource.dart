@@ -60,6 +60,31 @@ class ContactsDatasource {
     }
   }
 
+  Future<List<ContactModel>> getChildren(int parentId) async {
+    final response = await http.get(Uri.parse('$_base/$parentId/children'));
+    if (response.statusCode == 200) {
+      final list = jsonDecode(response.body) as List<dynamic>;
+      return list
+          .map((e) => ContactModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
+    throw Exception('Failed to load child contacts (${response.statusCode}).');
+  }
+
+  Future<ContactModel> createChildContact(int parentId, ContactModel child) async {
+    final response = await http.post(
+      Uri.parse('$_base/$parentId/children'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(child.toJson()),
+    );
+    if (response.statusCode == 201) {
+      return ContactModel.fromJson(
+        jsonDecode(response.body) as Map<String, dynamic>,
+      );
+    }
+    throw Exception('Failed to add contact (${response.statusCode}).');
+  }
+
   Future<void> unarchiveContact(int id) async {
     final response = await http.put(Uri.parse('$_base/$id/unarchive'));
     if (response.statusCode != 200) {

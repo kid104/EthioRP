@@ -17,4 +17,6 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
     List<Contact> findByNameContainingIgnoreCaseAndActiveTrueOrderByNameAsc(String query);
 
     List<Contact> findByNameContainingIgnoreCaseAndActiveFalseOrderByNameAsc(String query);
+
+    List<Contact> findByParentIdAndActiveTrueOrderByNameAsc(Long parentId);
 }

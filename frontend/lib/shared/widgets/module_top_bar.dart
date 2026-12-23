@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
 
-/// Odoo-style secondary module top bar showing the active module name
-/// and its sub-feature tabs (e.g., Contacts | Configuration).
+/// Odoo-style module top bar showing the menu toggle, active module name,
+/// sub-feature tabs (e.g., Contacts | Categories), and trailing actions (e.g., Profile).
 class ModuleTopBar extends StatelessWidget {
   final IconData moduleIcon;
   final String moduleTitle;
@@ -43,8 +43,8 @@ class ModuleTopBar extends StatelessWidget {
           if (onAppsPressed != null)
             IconButton(
               onPressed: onAppsPressed,
-              tooltip: 'Back to Apps',
-              icon: const Icon(Icons.apps_rounded, color: Colors.white, size: 22),
+              tooltip: 'Menu',
+              icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 22),
             ),
           Icon(moduleIcon, color: Colors.white, size: 20),
           const SizedBox(width: 8),
@@ -69,7 +69,8 @@ class ModuleTopBar extends StatelessWidget {
                       onTap: () => onTabSelected(i),
                       borderRadius: BorderRadius.circular(8),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(
                           color: active
                               ? Colors.white.withValues(alpha: 0.18)
@@ -81,7 +82,8 @@ class ModuleTopBar extends StatelessWidget {
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 13.5,
-                            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                            fontWeight:
+                                active ? FontWeight.w700 : FontWeight.w500,
                           ),
                         ),
                       ),

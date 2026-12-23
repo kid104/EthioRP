@@ -52,6 +52,19 @@ public class ContactController {
         return ResponseEntity.notFound().build();
     }
 
+
+    @GetMapping("/{id}/children")
+    public List<Contact> listChildren(@PathVariable Long id) {
+        return contactService.listChildren(id);
+    }
+
+    @PostMapping("/{id}/children")
+    public ResponseEntity<Contact> createChild(@PathVariable Long id, @RequestBody Contact child) {
+        return contactService.createChild(id, child)
+                .map(saved -> ResponseEntity.status(HttpStatus.CREATED).body(saved))
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @PutMapping("/{id}/unarchive")
     public ResponseEntity<?> unarchive(@PathVariable Long id) {
         if (contactService.unarchive(id)) {

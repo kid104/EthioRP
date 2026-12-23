@@ -87,6 +87,23 @@ public class ContactService {
         }).orElse(false);
     }
 
+
+    @Transactional(readOnly = true)
+    public List<Contact> listChildren(Long parentId) {
+        return contactRepository.findByParentIdAndActiveTrueOrderByNameAsc(parentId);
+    }
+
+    @Transactional
+    public Optional<Contact> createChild(Long parentId, Contact child) {
+        return contactRepository.findById(parentId).map(parent -> {
+            child.setId(null);
+            child.setParent(parent);
+            child.setContactType(ContactType.PERSON);
+            child.setActive(true);
+            return contactRepository.save(child);
+        });
+    }
+
     @Transactional
     public boolean unarchive(Long id) {
         return contactRepository.findById(id).map(existing -> {
