@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/ethiorp_logo_text.dart';
-import '../service/auth_service.dart';
-import '../../dashboard/dashboard_screen.dart';
+import '../../../core/widgets/app_shell.dart';
 import '../datasource/auth_datasource.dart';
 enum AuthMode { login, signup }
 
@@ -168,7 +167,7 @@ class _AuthDialogState extends State<AuthDialog> {
       if (!mounted) return;
       Navigator.of(context).pop();
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => DashboardScreen(user: result)),
+        MaterialPageRoute(builder: (_) => AppShell(user: result)),
       );
     } catch (e) {
       if (!mounted) return;

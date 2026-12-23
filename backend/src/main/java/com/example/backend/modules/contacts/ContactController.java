@@ -1,0 +1,62 @@
+package com.example.backend.modules.contacts;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/contacts")
+public class ContactController {
+
+    private final ContactService contactService;
+
+    public ContactController(ContactService contactService) {
+        this.contactService = contactService;
+    }
+
+    @GetMapping
+    public List<Contact> list(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String type) {
+        return contactService.listContacts(q, type);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Contact> getById(@PathVariable Long id) {
+        return contactService.getById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<Contact> create(@RequestBody Contact contact) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(contactService.create(contact));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Contact> update(@PathVariable Long id, @RequestBody Contact incoming) {
+        return contactService.update(id, incoming)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> archive(@PathVariable Long id) {
+        if (contactService.archive(id)) {
+            return ResponseEntity.ok(Map.of("message", "Contact archived."));
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @PutMapping("/{id}/unarchive")
+    public ResponseEntity<?> unarchive(@PathVariable Long id) {
+        if (contactService.unarchive(id)) {
+            return ResponseEntity.ok(Map.of("message", "Contact restored."));
+        }
+        return ResponseEntity.notFound().build();
+    }
+}
