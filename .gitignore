@@ -1,0 +1,24 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Flutter generated files
+.dart_tool/
+build/
+frontend/.dart_tool/
+frontend/build/
+
+# Android generated files
+.gradle/
+frontend/android/.gradle/
+
+# Java / Maven generated files
+target/
+backend/target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
