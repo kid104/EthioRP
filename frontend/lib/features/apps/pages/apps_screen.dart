@@ -83,35 +83,7 @@ class _AppsScreenState extends State<AppsScreen> {
                       children: [
                         Icon(Icons.search_rounded, size: 18, color: AppTheme.textMuted),
                         const SizedBox(width: 8),
-                        if (_onlyAppsFilter)
-                          Container(
-                            margin: const EdgeInsets.only(right: 8),
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: AppTheme.primaryBlueLight,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.filter_alt_rounded, size: 13, color: AppTheme.primaryBlue),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Apps',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppTheme.primaryBlue,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                InkWell(
-                                  onTap: () => setState(() => _onlyAppsFilter = false),
-                                  child: Icon(Icons.close_rounded, size: 13, color: AppTheme.primaryBlue),
-                                ),
-                              ],
-                            ),
-                          ),
+                        
                         Expanded(
                           child: TextField(
                             controller: _searchCtrl,

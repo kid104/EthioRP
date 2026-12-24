@@ -61,39 +61,7 @@ class AppModuleCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    PopupMenuButton<String>(
-                      tooltip: 'More',
-                      icon: Icon(Icons.more_vert_rounded, size: 18, color: AppTheme.textMuted),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      color: AppTheme.surface,
-                      onSelected: (v) {
-                        if (v == 'toggle') onToggleActive();
-                        if (v == 'learn') onLearnMore();
-                        if (v == 'open' && onOpen != null) onOpen!();
-                      },
-                      itemBuilder: (_) => [
-                        if (module.isInstalled && onOpen != null)
-                          PopupMenuItem(
-                            value: 'open',
-                            child: Text('Open ${module.title}', style: TextStyle(color: AppTheme.textDark)),
-                          ),
-                        PopupMenuItem(
-                          value: 'toggle',
-                          child: Text(
-                            module.isInstalled ? 'Deactivate' : 'Activate',
-                            style: TextStyle(
-                              color: module.isInstalled ? AppTheme.danger : AppTheme.primaryBlue,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        PopupMenuItem(
-                          value: 'learn',
-                          child: Text('Learn More', style: TextStyle(color: AppTheme.textDark)),
-                        ),
-                      ],
-                    ),
+                    
                   ],
                 ),
                 const SizedBox(height: 2),
