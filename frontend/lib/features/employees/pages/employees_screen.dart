@@ -33,6 +33,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
   String? _selectedCompany = 'All';
   int? _selectedDepartmentId;
   bool _showSidebar = true;
+  bool _showArchived = false;
 
   List<EmployeeModel> _employees = [];
   List<DepartmentModel> _departments = [];
@@ -58,6 +59,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           departmentId: _selectedDepartmentId,
           company: _selectedCompany,
           query: _searchCtrl.text,
+          archived: _showArchived,
         ),
         _service.listDepartments(),
         _service.listSkillsInventory(),
@@ -135,7 +137,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
             if (index == 2) {
               final choice = await showMenu<String>(
                 context: context,
-                position: const RelativeRect.fromLTRB(340, 52, 0, 0),
+                position: const RelativeRect.fromLTRB(450, 52, 500, 0),
                 items: const [
                   PopupMenuItem<String>(
                     enabled: false,
@@ -155,6 +157,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               );
               if (choice == 'skills_inventory' && mounted) {
                 setState(() => _activeTab = 2);
+                _loadAll();
               }
             } else {
               setState(() => _activeTab = index);
@@ -234,7 +237,27 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
+              FilterChip(
+                label: Text(
+                  _showArchived ? 'Archived' : 'Active',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: _showArchived
+                        ? AppTheme.primaryBlue
+                        : AppTheme.textDark,
+                  ),
+                ),
+                selected: _showArchived,
+                onSelected: (v) {
+                  setState(() => _showArchived = v);
+                  _loadAll();
+                },
+                selectedColor: AppTheme.primaryBlueLight,
+                checkmarkColor: AppTheme.primaryBlue,
+              ),
+              const SizedBox(width: 12),
               Text(
                 _pageRangeLabel,
                 style: const TextStyle(
@@ -315,7 +338,10 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                       const SizedBox(height: 6),
                       _filterTile(
                         label: 'All',
-                        count: _employees.length,
+                        count: _departments.fold<int>(
+                          0,
+                          (sum, d) => sum + d.employeeCount,
+                        ),
                         selected: _selectedDepartmentId == null,
                         onTap: () {
                           setState(() => _selectedDepartmentId = null);

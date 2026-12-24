@@ -7,6 +7,7 @@ import '../models/contact_model.dart';
 import '../utils/contact_image_helper.dart';
 import '../widgets/create_child_contact_dialog.dart';
 import '../widgets/odoo_pager.dart';
+import '../../../shared/widgets/fullscreen_image_viewer.dart';
 
 class ContactFormScreen extends StatefulWidget {
   final ContactModel? existing;
@@ -365,7 +366,13 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                             Column(
                               children: [
                                 InkWell(
-                                  onTap: _pickImage,
+                                  onTap: previewProvider != null
+                                      ? () => FullscreenImageViewer.open(
+                                          context,
+                                          imageProvider: previewProvider!,
+                                          title: _nameCtrl.text.trim(),
+                                        )
+                                      : _pickImage,
                                   child: Container(
                                     width: 118,
                                     height: 118,
@@ -402,14 +409,14 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                           minimumSize: const Size(0, 22),
                                         ),
                                         child: const Text('Change',
-                                            style: TextStyle(fontSize: 11)),
+                                            style: TextStyle(fontSize: 15)),
                                       ),
                                       IconButton(
                                         tooltip: 'Remove Photo',
                                         onPressed: _removeImage,
                                         icon: const Icon(
                                           Icons.delete_outline_rounded,
-                                          size: 14,
+                                          size: 18,
                                           color: AppTheme.danger,
                                         ),
                                         padding: EdgeInsets.zero,

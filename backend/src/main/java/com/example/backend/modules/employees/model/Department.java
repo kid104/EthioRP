@@ -3,7 +3,7 @@ package com.example.backend.modules.employees.model;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "hr_departments")
+@Table(name = "employee_departments")
 public class Department {
 
     @Id
