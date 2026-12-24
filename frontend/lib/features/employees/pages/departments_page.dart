@@ -58,7 +58,7 @@ class DepartmentsPage extends StatelessWidget {
                 onPressed: () => _createDepartment(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryBlue,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppTheme.textOnPrimary,
                 ),
                 child: const Text('New'),
               ),

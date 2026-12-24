@@ -124,7 +124,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
         const SnackBar(
           content: Text(
               'Please save this company first before adding contacts under it.'),
-          backgroundColor: Color(0xFFD97706),
+          backgroundColor: AppTheme.warning,
         ),
       );
       return;
@@ -154,7 +154,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please choose an image smaller than 2 MB.'),
-          backgroundColor: Color(0xFFDC2626),
+          backgroundColor: AppTheme.danger,
         ),
       );
       return;
@@ -211,7 +211,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString().replaceFirst('Exception: ', '')),
-          backgroundColor: const Color(0xFFDC2626),
+          backgroundColor: AppTheme.danger,
         ),
       );
     } finally {
@@ -261,7 +261,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           decoration: const BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.surface,
             border: Border(bottom: BorderSide(color: AppTheme.borderLight)),
           ),
           child: Row(
@@ -283,13 +283,13 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDC2626).withValues(alpha: 0.12),
+                    color: AppTheme.danger.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Text(
                     'Archived',
                     style: TextStyle(
-                      color: Color(0xFFDC2626),
+                      color: AppTheme.danger,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -310,7 +310,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                   style: TextButton.styleFrom(
                     foregroundColor: isArchived
                         ? AppTheme.primaryBlue
-                        : const Color(0xFFDC2626),
+                        : AppTheme.danger,
                   ),
                   label: Text(isArchived ? 'Unarchive' : 'Archive'),
                 ),
@@ -324,7 +324,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                 onPressed: _saving ? null : _save,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryBlue,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppTheme.textOnPrimary,
                 ),
                 child: Text(_saving ? 'Saving...' : 'Save'),
               ),
@@ -350,7 +350,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(28, 24, 28, 28),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppTheme.surface,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: AppTheme.borderLight),
                   ),
@@ -410,7 +410,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                         icon: const Icon(
                                           Icons.delete_outline_rounded,
                                           size: 14,
-                                          color: Color(0xFFDC2626),
+                                          color: AppTheme.danger,
                                         ),
                                         padding: EdgeInsets.zero,
                                         constraints: const BoxConstraints(),
@@ -445,7 +445,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                       hintStyle: TextStyle(
                                         fontSize: 28,
                                         fontWeight: FontWeight.w400,
-                                        color: Color(0xFF94A3B8),
+                                        color: AppTheme.textSubtle,
                                       ),
                                       border: InputBorder.none,
                                       enabledBorder: InputBorder.none,
@@ -491,7 +491,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                           decoration: const InputDecoration(
                                             hintText: 'Phone',
                                             hintStyle: TextStyle(
-                                                color: Color(0xFF94A3B8)),
+                                                color: AppTheme.textSubtle),
                                             isDense: true,
                                             contentPadding:
                                                 EdgeInsets.only(bottom: 4),
@@ -620,7 +620,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                           onSelected: (v) =>
                                               setState(() => _isCustomer = v),
                                           selectedColor:
-                                              const Color(0xFF2563EB)
+                                              AppTheme.accentBlue
                                                   .withValues(alpha: 0.14),
                                           visualDensity: VisualDensity.compact,
                                         ),
@@ -631,7 +631,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                           onSelected: (v) =>
                                               setState(() => _isSupplier = v),
                                           selectedColor:
-                                              const Color(0xFFD97706)
+                                              AppTheme.warning
                                                   .withValues(alpha: 0.14),
                                           visualDensity: VisualDensity.compact,
                                         ),
@@ -661,7 +661,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                   decoration: BoxDecoration(
                                     color: active
                                         ? Colors.white
-                                        : Colors.transparent,
+                                        : AppTheme.transparent,
                                     border: active
                                         ? const Border(
                                             top: BorderSide(
@@ -720,7 +720,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
               border: Border.all(
                 color: selected
                     ? AppTheme.primaryBlue
-                    : const Color(0xFFCBD5E1),
+                    : AppTheme.borderStrong,
                 width: selected ? 5 : 1.5,
               ),
             ),
@@ -770,7 +770,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
       style: const TextStyle(fontSize: 13.5, color: AppTheme.textDark),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
+        hintStyle: const TextStyle(fontSize: 13.5, color: AppTheme.textSubtle),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(vertical: 4),
         border: InputBorder.none,
@@ -805,7 +805,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                 width: 280,
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppTheme.surface,
                   border: Border.all(color: AppTheme.borderLight),
                   borderRadius: BorderRadius.circular(4),
                 ),

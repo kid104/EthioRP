@@ -28,7 +28,7 @@ class CategoryPageScaffold extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           decoration: const BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.surface,
             border: Border(bottom: BorderSide(color: AppTheme.borderLight)),
           ),
           child: Row(
@@ -97,7 +97,7 @@ class CategoryPageScaffold extends StatelessWidget {
         ),
         Expanded(
           child: Container(
-            color: Colors.white,
+            color: AppTheme.surface,
             width: double.infinity,
             height: double.infinity,
             child: !hasAnyContacts

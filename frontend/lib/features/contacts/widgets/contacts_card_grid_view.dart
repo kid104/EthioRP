@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/contact_model.dart';
 import '../utils/contact_image_helper.dart';
+import '../../../shared/widgets/fullscreen_image_viewer.dart';
 
 class ContactsCardGridView extends StatelessWidget {
   final List<ContactModel> contacts;
@@ -15,14 +16,14 @@ class ContactsCardGridView extends StatelessWidget {
     required this.onRestoreContact,
   });
 
-  Widget _buildSquareImage(ContactModel c, {double size = 90}) {
+  Widget _buildSquareImage(BuildContext context, ContactModel c, {double size = 90}) {
     final provider = ContactImageHelper.imageProviderFromValue(c.imageUrl);
     final isCompany = c.contactType == 'COMPANY';
     final fallbackColor = isCompany
         ? const Color(0xFF94A33A)
         : AppTheme.primaryBlue.withValues(alpha: 0.14);
 
-    return Container(
+    final box = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -43,9 +44,20 @@ class ContactsCardGridView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 34,
                 fontWeight: FontWeight.w500,
-                color: isCompany ? Colors.white : AppTheme.primaryBlue,
+                color: isCompany ? AppTheme.textOnPrimary : AppTheme.primaryBlue,
               ),
             ),
+    );
+
+    if (provider == null) return box;
+
+    return GestureDetector(
+      onTap: () => FullscreenImageViewer.open(
+        context,
+        imageProvider: provider,
+        title: c.name,
+      ),
+      child: box,
     );
   }
 
@@ -70,7 +82,7 @@ class ContactsCardGridView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFFF3F4F6),
+      color: AppTheme.surfaceMuted,
       child: GridView.builder(
         padding: const EdgeInsets.all(14),
         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -92,7 +104,7 @@ class ContactsCardGridView extends StatelessWidget {
               : (c.mobile?.trim() ?? '');
 
           return Material(
-            color: Colors.white,
+            color: AppTheme.surface,
             borderRadius: BorderRadius.circular(4),
             child: InkWell(
               onTap: () => onOpenContact(c),
@@ -109,7 +121,7 @@ class ContactsCardGridView extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildSquareImage(c),
+                          _buildSquareImage(context, c),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -200,13 +212,13 @@ class ContactsCardGridView extends StatelessWidget {
                                     children: [
                                       if (!c.active)
                                         _tagBadge('Archived',
-                                            const Color(0xFFDC2626)),
+                                            AppTheme.danger),
                                       if (c.isCustomer)
                                         _tagBadge('Customer',
-                                            const Color(0xFF16A34A)),
+                                            AppTheme.success),
                                       if (c.isSupplier)
                                         _tagBadge('Supplier',
-                                            const Color(0xFFD97706)),
+                                            AppTheme.warning),
                                     ],
                                   ),
                                 ],

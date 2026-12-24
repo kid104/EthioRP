@@ -220,7 +220,7 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
       backgroundColor: AppTheme.bgTint,
       appBar: AppBar(
         backgroundColor: AppTheme.primaryBlue,
-        foregroundColor: Colors.white,
+        foregroundColor: AppTheme.textOnPrimary,
         title: Text(isEdit ? widget.initialEmployee!.name : 'New Employee'),
         actions: [
           TextButton.icon(
@@ -397,7 +397,7 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
                           ],
                         ),
                         trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
+                          icon: const Icon(Icons.delete_outline, color: AppTheme.danger),
                           onPressed: s.id == null
                               ? null
                               : () async {

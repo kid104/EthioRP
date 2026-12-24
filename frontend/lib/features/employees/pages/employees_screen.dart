@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/module_top_bar.dart';
 import '../models/employee_model.dart';
@@ -12,11 +13,7 @@ class EmployeesScreen extends StatefulWidget {
   final VoidCallback? onMenuPressed;
   final List<Widget>? trailingActions;
 
-  const EmployeesScreen({
-    super.key,
-    this.onMenuPressed,
-    this.trailingActions,
-  });
+  const EmployeesScreen({super.key, this.onMenuPressed, this.trailingActions});
 
   @override
   State<EmployeesScreen> createState() => _EmployeesScreenState();
@@ -26,7 +23,8 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
   final EmployeesService _service = EmployeesService();
   final TextEditingController _searchCtrl = TextEditingController();
 
-  int _activeTab = 0; // 0 = Employees, 1 = Departments, 2 = Reporting (Skills Inventory)
+  int _activeTab =
+      0; // 0 = Employees, 1 = Departments, 2 = Reporting (Skills Inventory)
   int _viewMode = 0; // 0 = Kanban, 1 = List
   int _currentPage = 0;
   static const int _pageSize = 40;
@@ -90,7 +88,8 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
     return set.toList();
   }
 
-  int get _totalPages => _employees.isEmpty ? 1 : ((_employees.length - 1) ~/ _pageSize) + 1;
+  int get _totalPages =>
+      _employees.isEmpty ? 1 : ((_employees.length - 1) ~/ _pageSize) + 1;
 
   List<EmployeeModel> get _pagedEmployees {
     if (_employees.isEmpty) return const [];
@@ -140,7 +139,13 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                 items: const [
                   PopupMenuItem<String>(
                     enabled: false,
-                    child: Text('Skills', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                    child: Text(
+                      'Skills',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                    ),
                   ),
                   PopupMenuItem<String>(
                     value: 'skills_inventory',
@@ -160,12 +165,15 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           child: _activeTab == 0
               ? _buildEmployeesView()
               : _activeTab == 1
-                  ? DepartmentsPage(
-                      departments: _departments,
-                      service: _service,
-                      onRefresh: _loadAll,
-                    )
-                  : SkillsInventoryPage(skills: _skillsInventory, loading: _loading),
+              ? DepartmentsPage(
+                  departments: _departments,
+                  service: _service,
+                  onRefresh: _loadAll,
+                )
+              : SkillsInventoryPage(
+                  skills: _skillsInventory,
+                  loading: _loading,
+                ),
         ),
       ],
     );
@@ -195,14 +203,18 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                 onPressed: () => _openForm(),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryBlue,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppTheme.textOnPrimary,
                 ),
                 child: const Text('New'),
               ),
               const SizedBox(width: 12),
               const Text(
                 'Employees',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.textDark),
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textDark,
+                ),
               ),
               const SizedBox(width: 24),
               Expanded(
@@ -215,19 +227,31 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                       hintText: 'Search...',
                       prefixIcon: const Icon(Icons.search, size: 18),
                       contentPadding: EdgeInsets.zero,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 16),
-              Text(_pageRangeLabel, style: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted)),
+              Text(
+                _pageRangeLabel,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: AppTheme.textMuted,
+                ),
+              ),
               IconButton(
-                onPressed: _currentPage > 0 ? () => setState(() => _currentPage--) : null,
+                onPressed: _currentPage > 0
+                    ? () => setState(() => _currentPage--)
+                    : null,
                 icon: const Icon(Icons.chevron_left),
               ),
               IconButton(
-                onPressed: _currentPage + 1 < _totalPages ? () => setState(() => _currentPage++) : null,
+                onPressed: _currentPage + 1 < _totalPages
+                    ? () => setState(() => _currentPage++)
+                    : null,
                 icon: const Icon(Icons.chevron_right),
               ),
               ToggleButtons(
@@ -339,7 +363,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
         margin: const EdgeInsets.only(bottom: 2),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? AppTheme.primaryBlueLight : Colors.transparent,
+          color: selected ? AppTheme.primaryBlueLight : AppTheme.transparent,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
@@ -357,7 +381,10 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               ),
             ),
             if (count != null)
-              Text('$count', style: const TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+              Text(
+                '$count',
+                style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+              ),
           ],
         ),
       ),
@@ -388,46 +415,52 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
     if (items.isEmpty) return const Center(child: Text('No employees found.'));
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        columns: const [
-          DataColumn(label: Text('Name')),
-          DataColumn(label: Text('Work Phone')),
-          DataColumn(label: Text('Work Email')),
-          DataColumn(label: Text('Department')),
-          DataColumn(label: Text('Job Title')),
-          DataColumn(label: Text('Company')),
-        ],
-        rows: items.map((e) {
-          return DataRow(
-            onSelectChanged: (_) => _openForm(e),
-            cells: [
-              DataCell(
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    EmployeeAvatar(
-                      name: e.name,
-                      avatarUrl: e.avatarUrl,
-                      avatarColorHex: e.avatarColor,
-                      width: 30,
-                      height: 30,
-                      borderRadius: BorderRadius.circular(15),
-                      fontSize: 11,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(e.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  ],
+      scrollDirection: Axis.vertical,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          columns: const [
+            DataColumn(label: Text('Name')),
+            DataColumn(label: Text('Work Phone')),
+            DataColumn(label: Text('Work Email')),
+            DataColumn(label: Text('Department')),
+            DataColumn(label: Text('Job Title')),
+            DataColumn(label: Text('Company')),
+          ],
+          rows: items.map((e) {
+            return DataRow(
+              onSelectChanged: (_) => _openForm(e),
+              cells: [
+                DataCell(
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      EmployeeAvatar(
+                        name: e.name,
+                        avatarUrl: e.avatarUrl,
+                        avatarColorHex: e.avatarColor,
+                        width: 30,
+                        height: 30,
+                        borderRadius: BorderRadius.circular(15),
+                        fontSize: 11,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        e.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              DataCell(Text(e.workPhone ?? '-')),
-              DataCell(Text(e.workEmail ?? '-')),
-              DataCell(Text(e.departmentName ?? '-')),
-              DataCell(Text(e.jobTitle ?? '-')),
-              DataCell(Text(e.companyName)),
-            ],
-          );
-        }).toList(),
+                DataCell(Text(e.workPhone ?? '-')),
+                DataCell(Text(e.workEmail ?? '-')),
+                DataCell(Text(e.departmentName ?? '-')),
+                DataCell(Text(e.jobTitle ?? '-')),
+                DataCell(Text(e.companyName)),
+              ],
+            );
+          }).toList(),
+        ),
       ),
     );
   }

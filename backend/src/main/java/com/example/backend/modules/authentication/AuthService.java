@@ -82,4 +82,57 @@ public class AuthService {
                 "role", user.getRole().name(),
                 "message", "Login successful."));
     }
+
+    @Transactional
+    public Map<String, Object> updateProfile(Long id, Map<String, String> body) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+
+        String fullName = body.getOrDefault("fullName", user.getFullName()).trim();
+        String businessName = body.getOrDefault("businessName", user.getBusinessName()).trim();
+        String email = body.getOrDefault("email", user.getEmail()).trim().toLowerCase();
+        String roleStr = body.getOrDefault("role", user.getRole().name()).trim().toUpperCase();
+        String currentPassword = body.getOrDefault("currentPassword", "");
+        String newPassword = body.getOrDefault("newPassword", "");
+
+        if (fullName.isEmpty() || businessName.isEmpty() || email.isEmpty()) {
+            throw new IllegalArgumentException("Full name, business name, and email are required.");
+        }
+
+        if (!email.equals(user.getEmail()) && userRepository.existsByEmail(email)) {
+            throw new IllegalStateException("An account with this email already exists.");
+        }
+
+        Role role;
+        try {
+            role = Role.valueOf(roleStr);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid role. Use OWNER, MANAGER, or STAFF.");
+        }
+
+        if (!newPassword.isEmpty()) {
+            if (newPassword.length() < 6) {
+                throw new IllegalArgumentException("New password must be at least 6 characters.");
+            }
+            if (currentPassword.isEmpty() || !passwordEncoder.matches(currentPassword, user.getPassword())) {
+                throw new IllegalArgumentException("Current password is incorrect.");
+            }
+            user.setPassword(passwordEncoder.encode(newPassword));
+        }
+
+        user.setFullName(fullName);
+        user.setBusinessName(businessName);
+        user.setEmail(email);
+        user.setRole(role);
+
+        User saved = userRepository.save(user);
+
+        return Map.of(
+                "id", saved.getId(),
+                "fullName", saved.getFullName(),
+                "businessName", saved.getBusinessName(),
+                "email", saved.getEmail(),
+                "role", saved.getRole().name(),
+                "message", "Profile updated successfully.");
+    }
 }

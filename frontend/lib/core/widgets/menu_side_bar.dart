@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import '../../features/apps/models/app_module_model.dart';
 
 class MenuSideBar extends StatelessWidget {
-  final int selectedIndex; // 0 = Dashboard, 1 = Apps, 2 = Contacts
+  final int selectedIndex; // 0 = Dashboard, 1 = Apps, 2+ = active modules
   final bool isCollapsed;
+  final List<AppModuleModel> activeModules;
   final ValueChanged<int> onItemSelected;
   final VoidCallback onToggleCollapse;
 
@@ -12,6 +14,7 @@ class MenuSideBar extends StatelessWidget {
     super.key,
     required this.selectedIndex,
     required this.isCollapsed,
+    required this.activeModules,
     required this.onItemSelected,
     required this.onToggleCollapse,
   });
@@ -23,7 +26,7 @@ class MenuSideBar extends StatelessWidget {
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOutCubic,
       width: targetWidth,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppTheme.surface,
         border: Border(right: BorderSide(color: AppTheme.borderLight)),
       ),
@@ -44,7 +47,7 @@ class MenuSideBar extends StatelessWidget {
                       : MainAxisAlignment.spaceBetween,
                   children: [
                     if (!isCollapsed)
-                      const Text(
+                      Text(
                         'ETHIORP',
                         maxLines: 1,
                         softWrap: false,
@@ -85,18 +88,15 @@ class MenuSideBar extends StatelessWidget {
                       icon: Icons.apps_rounded,
                       label: 'Apps',
                     ),
-                    const SizedBox(height: 6),
-                    _navItem(
-                      index: 2,
-                      icon: Icons.contacts_rounded,
-                      label: 'Contacts',
-                    ),
-                    const SizedBox(height: 6),
-                    _navItem(
-                      index: 3,
-                      icon: Icons.badge_rounded,
-                      label: 'Employees',
-                    ),
+                    for (final m in activeModules)
+                      if (m.shellIndex != null) ...[
+                        const SizedBox(height: 6),
+                        _navItem(
+                          index: m.shellIndex!,
+                          icon: m.icon,
+                          label: m.title,
+                        ),
+                      ],
                   ],
                 ),
               ),
@@ -124,7 +124,7 @@ class MenuSideBar extends StatelessWidget {
           decoration: BoxDecoration(
             color: isSelected
                 ? AppTheme.primaryBlueLight
-                : Colors.transparent,
+                : AppTheme.transparent,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Row(

@@ -53,6 +53,41 @@ class AuthDatasource {
     throw Exception(data['message'] ?? 'Login failed (${response.statusCode}).');
   }
 
+  Future<Map<String, dynamic>> updateProfile({
+    required int id,
+    required String fullName,
+    required String businessName,
+    required String email,
+    required String role,
+    String? currentPassword,
+    String? newPassword,
+  }) async {
+    final body = <String, String>{
+      'fullName': fullName,
+      'businessName': businessName,
+      'email': email,
+      'role': role.toUpperCase(),
+    };
+    if (currentPassword != null && currentPassword.isNotEmpty) {
+      body['currentPassword'] = currentPassword;
+    }
+    if (newPassword != null && newPassword.isNotEmpty) {
+      body['newPassword'] = newPassword;
+    }
+
+    final response = await http.put(
+      Uri.parse('$_authBase/profile/$id'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(body),
+    );
+
+    final data = _decodeResponse(response.body);
+    if (response.statusCode == 200) {
+      return data;
+    }
+    throw Exception(data['message'] ?? 'Profile update failed (${response.statusCode}).');
+  }
+
   Map<String, dynamic> _decodeResponse(String body) {
     if (body.isEmpty) return {};
     return jsonDecode(body) as Map<String, dynamic>;

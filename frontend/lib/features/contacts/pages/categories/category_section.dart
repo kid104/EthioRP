@@ -13,7 +13,7 @@ Future<CategorySection?> showContactsCategoriesMenu(BuildContext context) {
   final width = MediaQuery.of(context).size.width;
   return showMenu<CategorySection>(
     context: context,
-    color: Colors.white,
+    color: AppTheme.surface,
     elevation: 6,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(6),

@@ -97,7 +97,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString().replaceFirst('Exception: ', '')),
-          backgroundColor: const Color(0xFFDC2626),
+          backgroundColor: AppTheme.danger,
         ),
       );
     }
@@ -234,7 +234,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           decoration: const BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.surface,
             border: Border(bottom: BorderSide(color: AppTheme.borderLight)),
           ),
           child: Row(
@@ -243,7 +243,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                 onPressed: () => _openForm(),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryBlue,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppTheme.textOnPrimary,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                   shape: RoundedRectangleBorder(
@@ -266,7 +266,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
               PopupMenuButton<String>(
                 tooltip: 'Actions',
                 offset: const Offset(0, 36),
-                color: Colors.white,
+                color: AppTheme.surface,
                 elevation: 4,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -418,7 +418,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(_error!,
-                              style: const TextStyle(color: Colors.red)),
+                              style: const TextStyle(color: AppTheme.danger)),
                           const SizedBox(height: 12),
                           OutlinedButton(
                             onPressed: _loadContacts,
@@ -490,11 +490,11 @@ class _ContactsScreenState extends State<ContactsScreen> {
         _loadContacts();
       },
       selectedColor: isArchived
-          ? const Color(0xFFDC2626).withValues(alpha: 0.12)
+          ? AppTheme.danger.withValues(alpha: 0.12)
           : AppTheme.primaryBlue.withValues(alpha: 0.14),
       labelStyle: TextStyle(
         color: selected
-            ? (isArchived ? const Color(0xFFDC2626) : AppTheme.primaryBlue)
+            ? (isArchived ? AppTheme.danger : AppTheme.primaryBlue)
             : AppTheme.textDark,
         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
         fontSize: 12.5,

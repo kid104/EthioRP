@@ -61,7 +61,7 @@ class ContactsTableView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
+      color: AppTheme.surface,
       width: double.infinity,
       height: double.infinity,
       child: LayoutBuilder(
@@ -130,11 +130,11 @@ class ContactsTableView extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (!c.active)
-                                _tagBadge('Archived', const Color(0xFFDC2626)),
+                                _tagBadge('Archived', AppTheme.danger),
                               if (c.isCustomer)
-                                _tagBadge('Customer', const Color(0xFF2563EB)),
+                                _tagBadge('Customer', AppTheme.accentBlue),
                               if (c.isSupplier)
-                                _tagBadge('Supplier', const Color(0xFFD97706)),
+                                _tagBadge('Supplier', AppTheme.warning),
                             ],
                           ),
                         ),

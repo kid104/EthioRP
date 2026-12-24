@@ -36,7 +36,7 @@ class OdooPager extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border.all(color: AppTheme.borderLight),
             borderRadius: BorderRadius.circular(4),
-            color: Colors.white,
+            color: AppTheme.surface,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
