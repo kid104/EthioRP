@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import 'menu_side_bar.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/contacts/pages/contacts_screen.dart';
+import '../../features/employees/pages/employees_screen.dart';
 import '../../features/landing/landing_page.dart';
 
 class AppShell extends StatefulWidget {
@@ -46,7 +47,7 @@ class _AppShellState extends State<AppShell> {
     return PopupMenuButton<String>(
       tooltip: _fullName.isEmpty ? 'Profile' : _fullName,
       offset: const Offset(0, 44),
-      color: Colors.white,
+      color: AppTheme.surface,
       elevation: 6,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
@@ -129,7 +130,7 @@ class _AppShellState extends State<AppShell> {
             left: 0,
             child: Column(
               children: [
-                if (_selectedIndex != 2) _simpleTopBar(),
+                if (_selectedIndex != 2 && _selectedIndex != 3) _simpleTopBar(),
                 Expanded(child: _buildActivePage()),
               ],
             ),
@@ -188,6 +189,13 @@ class _AppShellState extends State<AppShell> {
             _profileMenu(onDarkBar: true),
           ],
         );
+      case 3:
+        return EmployeesScreen(
+          onMenuPressed: () => setState(() => _isCollapsed = !_isCollapsed),
+          trailingActions: [
+            _profileMenu(onDarkBar: true),
+          ],
+        );
       default:
         return const DashboardScreen();
     }
@@ -199,7 +207,7 @@ class _AppShellState extends State<AppShell> {
       height: 50,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surface,
         border: Border(bottom: BorderSide(color: AppTheme.borderLight)),
       ),
       child: Row(
@@ -247,7 +255,7 @@ class _AppShellState extends State<AppShell> {
               width: 240,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.surface,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppTheme.borderLight),
               ),
@@ -280,6 +288,52 @@ class _AppShellState extends State<AppShell> {
                   const SizedBox(height: 4),
                   const Text(
                     'Customers, suppliers & companies',
+                    style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          InkWell(
+            onTap: () => setState(() => _selectedIndex = 3),
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
+              width: 240,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AppTheme.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppTheme.borderLight),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryBlue.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.badge_rounded,
+                      color: AppTheme.primaryBlue,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Employees',
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Staff, departments & skills',
                     style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
                   ),
                 ],

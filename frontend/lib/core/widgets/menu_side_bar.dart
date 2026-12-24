@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
-import '../../shared/widgets/ethiorp_logo_text.dart';
 
 class MenuSideBar extends StatelessWidget {
   final int selectedIndex; // 0 = Dashboard, 1 = Apps, 2 = Contacts
@@ -25,7 +24,7 @@ class MenuSideBar extends StatelessWidget {
       curve: Curves.easeOutCubic,
       width: targetWidth,
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surface,
         border: Border(right: BorderSide(color: AppTheme.borderLight)),
       ),
       child: ClipRect(
@@ -45,10 +44,16 @@ class MenuSideBar extends StatelessWidget {
                       : MainAxisAlignment.spaceBetween,
                   children: [
                     if (!isCollapsed)
-                      const EthioRpLogoText(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      
+                      const Text(
+                        'ETHIORP',
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.primaryBlue,
+                          letterSpacing: 0.6,
+                        ),
                       ),
                     IconButton(
                       onPressed: onToggleCollapse,
@@ -86,6 +91,12 @@ class MenuSideBar extends StatelessWidget {
                       icon: Icons.contacts_rounded,
                       label: 'Contacts',
                     ),
+                    const SizedBox(height: 6),
+                    _navItem(
+                      index: 3,
+                      icon: Icons.badge_rounded,
+                      label: 'Employees',
+                    ),
                   ],
                 ),
               ),
@@ -112,7 +123,7 @@ class MenuSideBar extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: isCollapsed ? 0 : 14),
           decoration: BoxDecoration(
             color: isSelected
-                ? AppTheme.primaryBlue.withValues(alpha: 0.1)
+                ? AppTheme.primaryBlueLight
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
           ),
