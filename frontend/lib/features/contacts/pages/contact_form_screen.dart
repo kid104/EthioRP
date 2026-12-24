@@ -254,18 +254,18 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppTheme.surface,
-        title: const Text(
+        title: Text(
           'Delete Contact Permanently?',
           style: TextStyle(color: AppTheme.textDark, fontWeight: FontWeight.w700),
         ),
         content: Text(
           'This will permanently remove ${c!.name}. This action cannot be undone.',
-          style: const TextStyle(color: AppTheme.textMuted),
+          style: TextStyle(color: AppTheme.textMuted),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
+            child: Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -307,13 +307,13 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
   }) {
     final fg = idleColor ?? AppTheme.textDark;
     return Material(
-      color: isActive ? activeBgColor : Colors.transparent,
+      color: isActive ? activeBgColor : AppTheme.transparent,
       borderRadius: BorderRadius.circular(6),
       child: InkWell(
         onTap: isAnyBusy ? null : onPressed,
         borderRadius: BorderRadius.circular(6),
-        splashColor: Colors.black.withValues(alpha: 0.2),
-        highlightColor: Colors.black.withValues(alpha: 0.14),
+        splashColor: AppTheme.shadowBlack.withValues(alpha: 0.2),
+        highlightColor: AppTheme.shadowBlack.withValues(alpha: 0.14),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           child: Row(
@@ -365,7 +365,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppTheme.surface,
             border: Border(bottom: BorderSide(color: AppTheme.borderLight)),
           ),
@@ -376,7 +376,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                 icon: const Icon(Icons.arrow_back_rounded, size: 18),
                 label: const Text('Contacts'),
               ),
-              const Text(' / ', style: TextStyle(color: AppTheme.textMuted)),
+              Text(' / ', style: TextStyle(color: AppTheme.textMuted)),
               Text(
                 widget.existing == null ? 'New' : widget.existing!.name,
                 style:
@@ -412,8 +412,8 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                   isActive: _busyAction == 'archive' || _busyAction == 'unarchive',
                   isAnyBusy: _saving,
                   onPressed: isArchived ? _unarchive : _archive,
-                  activeBgColor: const Color(0xFF92400E),
-                  idleColor: const Color(0xFF92400E),
+                  activeBgColor: AppTheme.warningDark,
+                  idleColor: AppTheme.warningDark,
                 ),
                 const SizedBox(width: 4),
                 _buildInventoryStyleAction(
@@ -423,7 +423,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                   isActive: _busyAction == 'delete',
                   isAnyBusy: _saving,
                   onPressed: _confirmDelete,
-                  activeBgColor: const Color(0xFF991B1B),
+                  activeBgColor: AppTheme.dangerDark,
                   idleColor: AppTheme.danger,
                 ),
                 const SizedBox(width: 8),
@@ -437,10 +437,10 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                 onPressed: _saving ? null : _save,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _busyAction == 'save'
-                      ? const Color(0xFF1E3A8A)
+                      ? AppTheme.primaryBlueDark
                       : AppTheme.primaryBlue,
                   disabledBackgroundColor: _busyAction == 'save'
-                      ? const Color(0xFF1E3A8A)
+                      ? AppTheme.primaryBlueDark
                       : AppTheme.primaryBlue.withValues(alpha: 0.5),
                   foregroundColor: AppTheme.textOnPrimary,
                   disabledForegroundColor: AppTheme.textOnPrimary,
@@ -530,7 +530,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                           : null,
                                     ),
                                     child: previewProvider == null
-                                        ? const Icon(
+                                        ? Icon(
                                             Icons.add_a_photo_outlined,
                                             color: AppTheme.textMuted,
                                             size: 30,
@@ -582,13 +582,13 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                   const SizedBox(height: 6),
                                   TextFormField(
                                     controller: _nameCtrl,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 28,
                                       fontWeight: FontWeight.w500,
                                       color: AppTheme.textDark,
                                       height: 1.15,
                                     ),
-                                    decoration: const InputDecoration(
+                                    decoration: InputDecoration(
                                       hintText: 'Name',
                                       hintStyle: TextStyle(
                                         fontSize: 28,
@@ -633,10 +633,10 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                         width: 240,
                                         child: TextFormField(
                                           controller: _phoneCtrl,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                               fontSize: 14,
                                               color: AppTheme.textDark),
-                                          decoration: const InputDecoration(
+                                          decoration: InputDecoration(
                                             hintText: 'Phone',
                                             hintStyle: TextStyle(
                                                 color: AppTheme.textSubtle),
@@ -793,7 +793,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                         ),
                         const SizedBox(height: 28),
                         Container(
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             border: Border(
                               bottom: BorderSide(color: AppTheme.borderLight),
                             ),
@@ -808,10 +808,10 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                       horizontal: 16, vertical: 10),
                                   decoration: BoxDecoration(
                                     color: active
-                                        ? Colors.white
+                                        ? AppTheme.textOnPrimary
                                         : AppTheme.transparent,
                                     border: active
-                                        ? const Border(
+                                        ? Border(
                                             top: BorderSide(
                                                 color: AppTheme.borderLight),
                                             left: BorderSide(
@@ -898,7 +898,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
             padding: EdgeInsets.only(top: alignTop ? 4 : 0),
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textDark,
@@ -915,10 +915,10 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
   Widget _inlineField(TextEditingController ctrl, {required String hint}) {
     return TextFormField(
       controller: ctrl,
-      style: const TextStyle(fontSize: 13.5, color: AppTheme.textDark),
+      style: TextStyle(fontSize: 13.5, color: AppTheme.textDark),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(fontSize: 13.5, color: AppTheme.textSubtle),
+        hintStyle: TextStyle(fontSize: 13.5, color: AppTheme.textSubtle),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(vertical: 4),
         border: InputBorder.none,
@@ -934,7 +934,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
     switch (_activeSubTab) {
       case 0:
         if (_contactType != 'COMPANY') {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Text(
               'Switch contact type to Company to add contacts under it.',
@@ -992,7 +992,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                             child.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13.5,
                               color: AppTheme.textDark,
@@ -1011,7 +1011,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                     child.email!,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 11.5,
                                         color: AppTheme.textDark),
                                   ),
@@ -1032,7 +1032,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                     child.phone!,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 11.5,
                                         color: AppTheme.textDark),
                                   ),
@@ -1053,7 +1053,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                     child.jobTitle!,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 11.5,
                                         color: AppTheme.textMuted),
                                   ),
@@ -1106,7 +1106,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
           padding: const EdgeInsets.symmetric(vertical: 16),
           child: Text(
             '${_subTabs[_activeSubTab]} settings will appear here.',
-            style: const TextStyle(color: AppTheme.textMuted, fontSize: 13.5),
+            style: TextStyle(color: AppTheme.textMuted, fontSize: 13.5),
           ),
         );
     }

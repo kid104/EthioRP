@@ -49,7 +49,7 @@ class LandingNavbar extends StatelessWidget {
                 iconAlignment: IconAlignment.end,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryBlue,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppTheme.textOnPrimary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 12,
@@ -73,7 +73,7 @@ class LandingNavbar extends StatelessWidget {
         onPressed: onTap ?? () {},
         child: Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppTheme.textDark,
             fontSize: 14.5,
             fontWeight: FontWeight.w500,

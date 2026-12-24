@@ -112,7 +112,7 @@ class _PowerfulModulesBannerState extends State<PowerfulModulesBanner> {
             ),
             child: Column(
               children: [
-                const Text(
+                Text(
                   'Powerful Modules of EthioRP',
                   textAlign: TextAlign.center,
                   style: TextStyle(

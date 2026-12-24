@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/theme/app_theme.dart';
 
 class EthioRpLogoText extends StatelessWidget {
   final double fontSize;
@@ -12,9 +13,9 @@ class EthioRpLogoText extends StatelessWidget {
 
   static const LinearGradient ethioGradient = LinearGradient(
     colors: [
-      Color(0xFF009A44), // Green
-      Color(0xFFFED100), // Yellow
-      Color(0xFFD62828), // Red
+      AppTheme.ethioGreen, // Green
+      AppTheme.ethioYellow, // Yellow
+      AppTheme.ethioRed, // Red
     ],
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
@@ -32,7 +33,7 @@ class EthioRpLogoText extends StatelessWidget {
         style: TextStyle(
           fontSize: fontSize,
           fontWeight: fontWeight,
-          color: Colors.white,
+          color: AppTheme.textOnPrimary,
           letterSpacing: 0.3,
         ),
       ),

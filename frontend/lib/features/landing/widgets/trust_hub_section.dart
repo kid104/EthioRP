@@ -40,10 +40,10 @@ class _TrustHubSectionState extends State<TrustHubSection>
 
   // Colors for the traveling beam (EthioRP green, yellow, red + crisp blue)
   static const List<List<Color>> _beamPalettes = [
-    [Color(0xFF009A44), Color(0xFFFED100), Color(0xFFD62828)],
-    [Color(0xFF1D4ED8), Color(0xFF38BDF8), Color(0xFF6366F1)],
-    [Color(0xFF009A44), Color(0xFF38BDF8), Color(0xFF1D4ED8)],
-    [Color(0xFFD62828), Color(0xFFFED100), Color(0xFF1D4ED8)],
+    [AppTheme.ethioGreen, AppTheme.ethioYellow, AppTheme.ethioRed],
+    [AppTheme.primaryBlue, AppTheme.infoSkyLight, AppTheme.indigo],
+    [AppTheme.ethioGreen, AppTheme.infoSkyLight, AppTheme.primaryBlue],
+    [AppTheme.ethioRed, AppTheme.ethioYellow, AppTheme.primaryBlue],
   ];
 
   int _paletteIndex = 0;
@@ -118,7 +118,7 @@ class _TrustHubSectionState extends State<TrustHubSection>
               const SizedBox(height: 14),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),
-                child: const Text(
+                child: Text(
                   'Built with a clean three-layer architecture—Flutter, Spring Boot, and MySQL—EthioRP connects core Ethiopian SME workflows in one reliable, lightweight platform designed for simplicity and growth.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -188,7 +188,7 @@ class _TrustHubSectionState extends State<TrustHubSection>
               border: Border.all(color: AppTheme.borderLight),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.08),
+                  color: AppTheme.textDark.withValues(alpha: 0.08),
                   blurRadius: 24,
                   offset: const Offset(0, 8),
                 ),
@@ -228,7 +228,7 @@ class _TrustHubSectionState extends State<TrustHubSection>
             border: Border.all(color: AppTheme.borderLight),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+                color: AppTheme.textDark.withValues(alpha: 0.06),
                 blurRadius: 20,
                 offset: const Offset(0, 6),
               ),
@@ -273,7 +273,7 @@ class _TrustHubSectionState extends State<TrustHubSection>
           BoxShadow(
             color: isActive
                 ? AppTheme.primaryBlue.withValues(alpha: 0.14)
-                : const Color(0xFF0F172A).withValues(alpha: 0.04),
+                : AppTheme.textDark.withValues(alpha: 0.04),
             blurRadius: isActive ? 18 : 12,
             offset: const Offset(0, 4),
           ),
@@ -282,7 +282,7 @@ class _TrustHubSectionState extends State<TrustHubSection>
       child: Text(
         label,
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13.5,
           fontWeight: FontWeight.w700,
           color: AppTheme.textDark,
@@ -317,7 +317,7 @@ class _HubBeamPainter extends CustomPainter {
     const double hubHalfWidth = 72;
 
     final basePaint = Paint()
-      ..color = const Color(0xFFCBD5E1)
+      ..color = AppTheme.borderStrong
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
 

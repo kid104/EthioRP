@@ -12,7 +12,7 @@ class BusinessCompanionSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
+        Text(
           'Your Smart Business\nCompanion',
           style: TextStyle(
             fontSize: 18,
@@ -24,7 +24,7 @@ class BusinessCompanionSection extends StatelessWidget {
         const SizedBox(height: 18),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
-          child: const Text(
+          child: Text(
             'EthioRP is a lightweight ERP prototype designed for small and medium-sized businesses in Ethiopia. It brings together inventory, sales, purchasing, customer and supplier records, basic employee records, and reporting in one simple, affordable system.',
             style: TextStyle(
               fontSize: 14.5,
@@ -81,7 +81,7 @@ class BusinessCompanionSection extends StatelessWidget {
             border: Border.all(color: AppTheme.borderLight),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+                color: AppTheme.textDark.withValues(alpha: 0.05),
                 blurRadius: 30,
                 offset: const Offset(0, 12),
               ),
@@ -146,7 +146,7 @@ class BusinessCompanionSection extends StatelessWidget {
                   width: 52,
                   height: 52,
                   decoration: const BoxDecoration(
-                    color: Colors.white,
+                    color: AppTheme.textOnPrimary,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -165,7 +165,7 @@ class BusinessCompanionSection extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                          color: AppTheme.textOnPrimary,
                         ),
                       ),
                       SizedBox(height: 4),
@@ -201,7 +201,7 @@ class BusinessCompanionSection extends StatelessWidget {
             color: AppTheme.primaryBlue,
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, color: Colors.white, size: 22),
+          child: Icon(icon, color: AppTheme.textOnPrimary, size: 22),
         ),
         const SizedBox(width: 16),
         Expanded(
@@ -210,7 +210,7 @@ class BusinessCompanionSection extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.textDark,
@@ -219,7 +219,7 @@ class BusinessCompanionSection extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 subtitle,
-                style: const TextStyle(fontSize: 13, color: AppTheme.textMuted),
+                style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
               ),
             ],
           ),

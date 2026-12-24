@@ -1,21 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/app_toast.dart';
 import '../../../shared/widgets/module_top_bar.dart';
 import '../models/product_model.dart';
 import '../service/inventory_service.dart';
+import '../utils/product_csv_exporter.dart';
 import '../widgets/product_kanban_card.dart';
+import 'inventory_overview_page.dart';
+import 'locations_page.dart';
+import 'moves_history_page.dart';
+import 'operation_types_page.dart';
+import 'physical_inventory_page.dart';
 import 'product_form_page.dart';
+import 'replenishment_page.dart';
+import 'transfers_page.dart';
+import 'warehouses_page.dart';
 
 class InventoryScreen extends StatefulWidget {
   final VoidCallback? onMenuPressed;
   final List<Widget>? trailingActions;
 
-  const InventoryScreen({
-    super.key,
-    this.onMenuPressed,
-    this.trailingActions,
-  });
+  const InventoryScreen({super.key, this.onMenuPressed, this.trailingActions});
 
   @override
   State<InventoryScreen> createState() => _InventoryScreenState();
@@ -25,7 +31,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
   final InventoryService _service = InventoryService();
   final TextEditingController _searchCtrl = TextEditingController();
 
-  int _activeTab = 2; // 0 = Overview, 1 = Operations, 2 = Products, 3 = Reporting, 4 = Configuration
+  // 0=Overview, 1=Transfers, 2=Products, 3=Physical Inventory,
+  // 4=Replenishment, 5=Moves History, 6=Warehouses, 7=Locations, 8=Operation Types
+  int _activeTab = 2;
+  int? _selectedOperationTypeId;
   int _viewMode = 0; // 0 = Kanban, 1 = List
   int _currentPage = 0;
   static const int _pageSize = 40;
@@ -59,11 +68,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         _currentPage = 0;
       });
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not load products: $e')),
-        );
-      }
+      if (mounted) AppToast.error(context, 'Could not load products: $e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -90,10 +95,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
   Future<void> _openForm([ProductModel? product]) async {
     final res = await Navigator.of(context).push<Map<String, dynamic>>(
       MaterialPageRoute(
-        builder: (_) => ProductFormPage(
-          initialProduct: product,
-          service: _service,
-        ),
+        builder: (_) =>
+            ProductFormPage(initialProduct: product, service: _service),
       ),
     );
     if (res == null) return;
@@ -121,13 +124,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
       setState(() {
         final idx = _products.indexWhere((p) => p.id == updated.id);
         if (idx != -1) _products[idx] = updated;
+        _products.sort((a, b) {
+          if (a.favorite != b.favorite) return a.favorite ? -1 : 1;
+          return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+        });
       });
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not update favorite: $e')),
-        );
-      }
+      if (mounted) AppToast.error(context, 'Could not update favorite: $e');
     }
   }
 
@@ -138,7 +141,17 @@ class _InventoryScreenState extends State<InventoryScreen> {
         ModuleTopBar(
           moduleIcon: Icons.inventory_2_rounded,
           moduleTitle: 'Inventory',
-          tabs: const ['Overview', 'Operations', 'Products', 'Reporting', 'Configuration'],
+          tabs: const [
+            'Overview',
+            'Transfers',
+            'Products',
+            'Physical Inventory',
+            'Replenishment',
+            'Moves History',
+            'Warehouses',
+            'Locations',
+            'Operation Types',
+          ],
           activeTabIndex: _activeTab,
           onAppsPressed: widget.onMenuPressed,
           trailingActions: [
@@ -154,17 +167,32 @@ class _InventoryScreenState extends State<InventoryScreen> {
             const SizedBox(width: 4),
             ...?widget.trailingActions,
           ],
-          onTabSelected: (index) => setState(() => _activeTab = index),
+          onTabSelected: (index) => setState(() {
+            _activeTab = index;
+            if (index != 1) _selectedOperationTypeId = null;
+          }),
         ),
         Expanded(
-          child: _activeTab == 2
-              ? _buildProductsView()
-              : Center(
-                  child: Text(
-                    'Coming soon — Products is active for Phase 1.',
-                    style: TextStyle(color: AppTheme.textMuted, fontSize: 14),
-                  ),
-                ),
+          child: switch (_activeTab) {
+            0 => InventoryOverviewPage(
+                onOpenOperationType: (opId) => setState(() {
+                  _selectedOperationTypeId = opId;
+                  _activeTab = 1;
+                }),
+              ),
+            1 => TransfersPage(
+                key: ValueKey('transfers_${_selectedOperationTypeId ?? "all"}'),
+                initialOperationTypeId: _selectedOperationTypeId,
+              ),
+            2 => _buildProductsView(),
+            3 => const PhysicalInventoryPage(),
+            4 => const ReplenishmentPage(),
+            5 => const MovesHistoryPage(),
+            6 => const WarehousesPage(),
+            7 => const LocationsPage(),
+            8 => const OperationTypesPage(),
+            _ => _buildProductsView(),
+          },
         ),
       ],
     );
@@ -173,7 +201,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
   Widget _buildProductsView() {
     return Column(
       children: [
-        // Control bar matching Odoo Products screen
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
@@ -200,8 +227,37 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 ),
               ),
               const SizedBox(width: 6),
-              Icon(Icons.settings_outlined, size: 16, color: AppTheme.textMuted),
-              const SizedBox(width: 24),
+              PopupMenuButton<String>(
+                tooltip: 'Actions',
+                color: AppTheme.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(color: AppTheme.borderLight),
+                ),
+                icon: Icon(Icons.settings_rounded, size: 18, color: AppTheme.textDark),
+                onSelected: (value) {
+                  if (value == 'export') {
+                    ProductCsvExporter.export(
+                      context,
+                      _products,
+                      isArchivedView: _showArchived,
+                    );
+                  }
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem<String>(
+                    value: 'export',
+                    child: Row(
+                      children: [
+                        Icon(Icons.download_rounded, size: 18, color: AppTheme.textDark),
+                        const SizedBox(width: 10),
+                        Text('Export All', style: TextStyle(fontSize: 13.5, color: AppTheme.textDark)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(width: 16),
               Expanded(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 460),
@@ -241,20 +297,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 checkmarkColor: AppTheme.primaryBlue,
               ),
               const SizedBox(width: 12),
-              Text(
-                _pageRangeLabel,
-                style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
-              ),
+              Text(_pageRangeLabel, style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted)),
               IconButton(
-                onPressed: _currentPage > 0
-                    ? () => setState(() => _currentPage--)
-                    : null,
+                onPressed: _currentPage > 0 ? () => setState(() => _currentPage--) : null,
                 icon: const Icon(Icons.chevron_left),
               ),
               IconButton(
-                onPressed: _currentPage + 1 < _totalPages
-                    ? () => setState(() => _currentPage++)
-                    : null,
+                onPressed: _currentPage + 1 < _totalPages ? () => setState(() => _currentPage++) : null,
                 icon: const Icon(Icons.chevron_right),
               ),
               ToggleButtons(
@@ -338,10 +387,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 color: p.favorite ? AppTheme.warning : AppTheme.textMuted,
               ),
             ),
-            title: Text(
-              p.name,
-              style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textDark),
-            ),
+            title: Text(p.name, style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textDark)),
             subtitle: Text(
               [
                 if (p.internalRef != null && p.internalRef!.isNotEmpty) '[${p.internalRef}]',
@@ -352,16 +398,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  '\$ ${p.salesPrice.toStringAsFixed(2)}',
-                  style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textDark),
-                ),
+                Text('\$ ${p.salesPrice.toStringAsFixed(2)}', style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textDark)),
                 const SizedBox(width: 24),
                 Text(
                   p.productType == 'GOODS'
-                      ? (p.trackInventory
-                          ? 'On hand: ${p.quantityOnHand.toStringAsFixed(2)}'
-                          : 'Not tracked')
+                      ? (p.trackInventory ? 'On hand: ${p.quantityOnHand.toStringAsFixed(2)}' : 'Not tracked')
                       : p.productType,
                   style: TextStyle(color: AppTheme.textMuted, fontSize: 12.5),
                 ),

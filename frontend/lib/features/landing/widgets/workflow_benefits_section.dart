@@ -136,7 +136,7 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
                     border: Border.all(color: AppTheme.borderLight),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+                        color: AppTheme.textDark.withValues(alpha: 0.03),
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
@@ -157,7 +157,7 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
                               errorBuilder: (_, __, ___) => Center(
                                 child: Text(
                                   'Illustration: ${item.$1}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppTheme.textMuted,
                                   ),
                                 ),
@@ -169,7 +169,7 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
                       const SizedBox(height: 16),
                       Text(
                         item.$2,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: AppTheme.textDark,
@@ -178,7 +178,7 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
                       const SizedBox(height: 6),
                       Text(
                         item.$3,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppTheme.textMuted,
                           height: 1.45,

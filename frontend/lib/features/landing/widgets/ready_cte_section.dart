@@ -17,7 +17,7 @@ class ReadyCtaSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: Colors.white,
+      color: AppTheme.textOnPrimary,
       padding: EdgeInsets.symmetric(
         horizontal: isDesktop ? 64 : 20,
         vertical: 64,
@@ -32,7 +32,7 @@ class ReadyCtaSection extends StatelessWidget {
               border: Border.all(color: AppTheme.borderLight),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                  color: AppTheme.textDark.withValues(alpha: 0.04),
                   blurRadius: 24,
                   offset: const Offset(0, 8),
                 ),
@@ -60,7 +60,7 @@ class ReadyCtaSection extends StatelessWidget {
                 'assets/images/phone_mockup.png',
                 fit: BoxFit.contain,
                 alignment: Alignment.bottomCenter,
-                errorBuilder: (_, __, ___) => const Center(
+                errorBuilder: (_, __, ___) => Center(
                   child: Icon(
                     Icons.phone_android,
                     size: 64,
@@ -84,7 +84,7 @@ class ReadyCtaSection extends StatelessWidget {
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       'Ready to Transform Your\nBusiness with ',
                       style: TextStyle(
                         fontSize: 32,
@@ -94,7 +94,7 @@ class ReadyCtaSection extends StatelessWidget {
                       ),
                     ),
                     const EthioRpLogoText(fontSize: 32),
-                    const Text(
+                    Text(
                       '?',
                       style: TextStyle(
                         fontSize: 32,
@@ -106,7 +106,7 @@ class ReadyCtaSection extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 14),
-                const Text(
+                Text(
                   'Streamline your operations, boost efficiency, and scale with confidence—all in one powerful ERP platform.',
                   style: TextStyle(
                     fontSize: 14.5,
@@ -122,7 +122,7 @@ class ReadyCtaSection extends StatelessWidget {
                   iconAlignment: IconAlignment.end,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primaryBlue,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppTheme.textOnPrimary,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24,
                       vertical: 15,
@@ -150,7 +150,7 @@ class ReadyCtaSection extends StatelessWidget {
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
+              Text(
                 'Ready to Transform Your Business with ',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -161,7 +161,7 @@ class ReadyCtaSection extends StatelessWidget {
                 ),
               ),
               const EthioRpLogoText(fontSize: 22),
-              const Text(
+              Text(
                 '?',
                 style: TextStyle(
                   fontSize: 22,
@@ -173,7 +173,7 @@ class ReadyCtaSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'Streamline your operations, boost efficiency, and scale with confidence—all in one powerful ERP platform.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -190,7 +190,7 @@ class ReadyCtaSection extends StatelessWidget {
             iconAlignment: IconAlignment.end,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.primaryBlue,
-              foregroundColor: Colors.white,
+              foregroundColor: AppTheme.textOnPrimary,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),

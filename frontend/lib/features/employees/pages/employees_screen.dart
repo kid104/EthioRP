@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/module_top_bar.dart';
 import '../models/employee_model.dart';
+import '../utils/employee_csv_exporter.dart';
 import '../service/employees_service.dart';
 import '../widgets/employee_kanban_card.dart';
 import 'departments_page.dart';
@@ -213,7 +214,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
         // Control bar
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppTheme.surface,
             border: Border(bottom: BorderSide(color: AppTheme.borderLight)),
           ),
@@ -236,7 +237,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                 child: const Text('New'),
               ),
               const SizedBox(width: 12),
-              const Text(
+              Text(
                 'Employees',
                 style: TextStyle(
                   fontSize: 17,
@@ -244,7 +245,41 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                   color: AppTheme.textDark,
                 ),
               ),
-              const SizedBox(width: 24),
+              const SizedBox(width: 8),
+              PopupMenuButton<String>(
+                tooltip: 'Actions',
+                color: AppTheme.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(color: AppTheme.borderLight),
+                ),
+                icon: Icon(Icons.settings_rounded, size: 18, color: AppTheme.textDark),
+                onSelected: (value) {
+                  if (value == 'export') {
+                    EmployeeCsvExporter.export(
+                      context,
+                      _employees,
+                      isArchivedView: _showArchived,
+                    );
+                  }
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem<String>(
+                    value: 'export',
+                    child: Row(
+                      children: [
+                        Icon(Icons.download_rounded, size: 18, color: AppTheme.textDark),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Export All',
+                          style: TextStyle(fontSize: 13.5, color: AppTheme.textDark),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(width: 16),
               Expanded(
                 child: SizedBox(
                   height: 36,
@@ -285,7 +320,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               const SizedBox(width: 12),
               Text(
                 _pageRangeLabel,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   color: AppTheme.textMuted,
                 ),
@@ -324,7 +359,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                 Container(
                   width: 220,
                   padding: const EdgeInsets.all(14),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppTheme.surface,
                     border: Border(
                       right: BorderSide(color: AppTheme.borderLight),
@@ -332,7 +367,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                   ),
                   child: ListView(
                     children: [
-                      const Text(
+                      Text(
                         'COMPANY',
                         style: TextStyle(
                           fontSize: 11.5,
@@ -352,7 +387,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                         ),
                       ),
                       const SizedBox(height: 18),
-                      const Text(
+                      Text(
                         'DEPARTMENT',
                         style: TextStyle(
                           fontSize: 11.5,
@@ -431,7 +466,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
             if (count != null)
               Text(
                 '$count',
-                style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
               ),
           ],
         ),

@@ -128,7 +128,7 @@ class _AppShellState extends State<AppShell> {
 
   Widget _profileMenu({required bool onDarkBar}) {
     final bgColor = onDarkBar
-        ? Colors.white.withValues(alpha: 0.22)
+        ? AppTheme.textOnPrimary.withValues(alpha: 0.22)
         : AppTheme.primaryBlue.withValues(alpha: 0.12);
     final fgColor = onDarkBar ? AppTheme.textOnPrimary : AppTheme.primaryBlue;
 
@@ -139,7 +139,7 @@ class _AppShellState extends State<AppShell> {
       elevation: 6,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
-        side: const BorderSide(color: AppTheme.borderLight),
+        side: BorderSide(color: AppTheme.borderLight),
       ),
       onSelected: (value) {
         if (value == 'profile') _openProfileDialog();
@@ -156,7 +156,7 @@ class _AppShellState extends State<AppShell> {
                 if (_fullName.isNotEmpty)
                   Text(
                     _fullName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.textDark,
@@ -165,7 +165,7 @@ class _AppShellState extends State<AppShell> {
                 if (_email.isNotEmpty)
                   Text(
                     _email,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppTheme.textMuted,
                     ),
@@ -380,7 +380,7 @@ class _AppShellState extends State<AppShell> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     'Contacts',
                     style: TextStyle(
                       fontSize: 15.5,
@@ -389,7 +389,7 @@ class _AppShellState extends State<AppShell> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Customers, suppliers & companies',
                     style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
                   ),
@@ -426,7 +426,7 @@ class _AppShellState extends State<AppShell> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     'Employees',
                     style: TextStyle(
                       fontSize: 15.5,
@@ -435,7 +435,7 @@ class _AppShellState extends State<AppShell> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Staff, departments & skills',
                     style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
                   ),

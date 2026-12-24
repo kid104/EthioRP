@@ -63,7 +63,7 @@ class DepartmentsPage extends StatelessWidget {
                 child: const Text('New'),
               ),
               const SizedBox(width: 12),
-              const Text(
+              Text(
                 'Departments',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textDark),
               ),
@@ -91,10 +91,10 @@ class DepartmentsPage extends StatelessWidget {
                           children: [
                             Text(
                               d.name,
-                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textDark),
+                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textDark),
                             ),
                             const SizedBox(height: 4),
-                            Text(d.companyName, style: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted)),
+                            Text(d.companyName, style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted)),
                             if ((d.managerName ?? '').isNotEmpty) ...[
                               const SizedBox(height: 6),
                               Text('Manager: ${d.managerName}', style: const TextStyle(fontSize: 12.5)),

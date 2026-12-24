@@ -131,7 +131,7 @@ class ContactsCardGridView extends StatelessWidget {
                                   c.name,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14,
                                     color: AppTheme.textDark,
@@ -152,7 +152,7 @@ class ContactsCardGridView extends StatelessWidget {
                                           c.email!.trim(),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                               fontSize: 12.5,
                                               color: AppTheme.textDark),
                                         ),
@@ -173,7 +173,7 @@ class ContactsCardGridView extends StatelessWidget {
                                           phoneText,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                               fontSize: 12.5,
                                               color: AppTheme.textDark),
                                         ),
@@ -194,7 +194,7 @@ class ContactsCardGridView extends StatelessWidget {
                                           locationText,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                               fontSize: 12.5,
                                               color: AppTheme.textDark),
                                         ),
@@ -246,7 +246,7 @@ class ContactsCardGridView extends StatelessWidget {
                             ),
                           ),
                         const Spacer(),
-                        const Icon(Icons.schedule_rounded,
+                        Icon(Icons.schedule_rounded,
                             size: 16, color: AppTheme.textMuted),
                       ],
                     ),

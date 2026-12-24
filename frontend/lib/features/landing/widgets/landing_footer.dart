@@ -11,7 +11,7 @@ class LandingFooter extends StatelessWidget {
       width: double.infinity,
       color: AppTheme.bgTint,
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
-      child: const Center(
+      child: Center(
         child: Text(
           'Copyright © 2026 All Rights Reserved. Powered by EthioRP',
           style: TextStyle(color: AppTheme.textMuted, fontSize: 13),

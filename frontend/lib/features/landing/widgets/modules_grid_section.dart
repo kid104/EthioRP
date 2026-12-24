@@ -53,7 +53,7 @@ class ModulesGridSection extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 1120),
           child: Column(
             children: [
-              const Text(
+              Text(
                 'Everything You Need, In One System',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -65,7 +65,7 @@ class ModulesGridSection extends StatelessWidget {
               const SizedBox(height: 10),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 620),
-                child: const Text(
+                child: Text(
                   'Focused on the essential workflows of Ethiopian SMEs—with an isolated AI-assisted feature that supports decisions without blocking daily operations.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -102,7 +102,7 @@ class ModulesGridSection extends StatelessWidget {
                         const SizedBox(height: 14),
                         Text(
                           m.$2,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                             color: AppTheme.textDark,
@@ -112,7 +112,7 @@ class ModulesGridSection extends StatelessWidget {
                         Expanded(
                           child: Text(
                             m.$3,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13.5,
                               color: AppTheme.textMuted,
                               height: 1.45,

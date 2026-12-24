@@ -1,94 +1,158 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Centralized color palette for EthioRP.
-/// Change these constants to experiment with new themes across all modules.
+/// Change [isDark] to true (or use [themeMode]) to switch the entire app to dark mode.
 class AppTheme {
   AppTheme._();
 
   // ---------------------------------------------------------------------------
+  // THEME TOGGLE
+  // ---------------------------------------------------------------------------
+  /// Set to `true` for dark mode, `false` for light mode.
+  static bool isDark = false;
+
+  /// Reactive notifier if you want to toggle theme at runtime in [EthioRpApp].
+  static final ValueNotifier<bool> themeNotifier = ValueNotifier<bool>(isDark);
+
+  static void setDark(bool dark) {
+    isDark = dark;
+    themeNotifier.value = dark;
+  }
+
+  static void toggleTheme() => setDark(!isDark);
+
+  // ---------------------------------------------------------------------------
   // BRAND & PRIMARY ACCENTS
   // ---------------------------------------------------------------------------
-  /// Main brand action color (buttons, active tabs, selected borders, links)
   static const Color primaryBlue = Color(0xFF1D4ED8);
-
-  /// Soft brand tint (active filter pills, tag chips, hover highlights)
-  static const Color primaryBlueLight = Color(0xFFEFF6FF);
-
-  /// Secondary bright blue accent (links, icons, chart highlights)
+  static const Color primaryBlueDark = Color(0xFF1E3A8A);
   static const Color accentBlue = Color(0xFF2563EB);
+  static Color get primaryBlueLight =>
+      isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF);
 
   // ---------------------------------------------------------------------------
   // BACKGROUNDS & SURFACES
   // ---------------------------------------------------------------------------
-  /// Main page scaffold background behind cards and tables
-  static const Color bgTint = Color(0xFFF4F7FE);
+  static Color get bgTint =>
+      isDark ? const Color(0xFF0B1120) : const Color(0xFFF4F7FE);
 
-  /// Elevated card, table, dialog, and sidebar background
-  static const Color surface = Colors.white;
+  static Color get surface =>
+      isDark ? const Color(0xFF111827) : Colors.white;
 
-  /// Subtle neutral fill (table headers, chips, inactive input backgrounds)
-  static const Color surfaceMuted = Color(0xFFF3F4F6);
+  static Color get surfaceMuted =>
+      isDark ? const Color(0xFF1E293B) : const Color(0xFFF3F4F6);
 
-  /// Fully transparent color for unselected tiles and overlays
+  static Color get surfaceAlt =>
+      isDark ? const Color(0xFF172033) : const Color(0xFFF8FAFC);
+
   static const Color transparent = Colors.transparent;
-
-  /// Semi-transparent backdrop behind drawers and modals
   static const Color modalScrim = Color(0x2E000000);
+  static const Color shadowBlack = Colors.black;
 
   // ---------------------------------------------------------------------------
   // TEXT & ICON COLORS
   // ---------------------------------------------------------------------------
-  /// Primary headings, titles, and body text
-  static const Color textDark = Color(0xFF0F172A);
+  static Color get textDark =>
+      isDark ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A);
 
-  /// Secondary labels, subtitles, table headers, and muted icons
-  static const Color textMuted = Color(0xFF64748B);
+  static Color get textSecondary =>
+      isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569);
 
-  /// Faint helper text, placeholders, and disabled icons
-  static const Color textSubtle = Color(0xFF94A3B8);
+  static Color get textMuted =>
+      isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
 
-  /// Text and icons rendered on top of dark/primary colored buttons & bars
+  static Color get textSubtle =>
+      isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8);
+
   static const Color textOnPrimary = Colors.white;
+  static const Color textOnDarkMuted = Colors.white70;
 
   // ---------------------------------------------------------------------------
   // BORDERS & DIVIDERS
   // ---------------------------------------------------------------------------
-  /// Standard card, panel, and input outline border
-  static const Color borderLight = Color(0xFFE2E8F0);
+  static Color get borderLight =>
+      isDark ? const Color(0xFF1F2937) : const Color(0xFFE2E8F0);
 
-  /// Stronger border for focused/emphasized dividers and outlines
-  static const Color borderStrong = Color(0xFFCBD5E1);
+  static Color get borderStrong =>
+      isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1);
 
   // ---------------------------------------------------------------------------
   // STATUS & FEEDBACK COLORS
   // ---------------------------------------------------------------------------
-  /// Destructive actions, delete icons, logout button, and error states
   static const Color danger = Color(0xFFDC2626);
-
-  /// Warning badges, pending indicators, and caution icons
+  static const Color dangerDark = Color(0xFF991B1B);
   static const Color warning = Color(0xFFD97706);
-
-  /// Success badges, active/verified indicators, and positive actions
+  static const Color warningDark = Color(0xFF92400E);
   static const Color success = Color(0xFF16A34A);
+  static const Color successBright = Color(0xFF10B981);
+  static const Color infoSky = Color(0xFF0EA5E9);
+  static const Color infoSkyLight = Color(0xFF38BDF8);
+  static const Color amber = Color(0xFFF59E0B);
+  static const Color indigo = Color(0xFF6366F1);
+  static const Color purple = Color(0xFF7C3AED);
+  static const Color purpleDeep = Color(0xFF9333EA);
+  static const Color teal = Color(0xFF0D9488);
+  static const Color orange = Color(0xFFEA580C);
+
+  // ---------------------------------------------------------------------------
+  // BRAND / LOGO ACCENTS (Ethiopian flag accent palette)
+  // ---------------------------------------------------------------------------
+  static const Color ethioGreen = Color(0xFF009A44);
+  static const Color ethioYellow = Color(0xFFFED100);
+  static const Color ethioRed = Color(0xFFD62828);
 
   // ---------------------------------------------------------------------------
   // THEME DATA
   // ---------------------------------------------------------------------------
+  static ThemeData get currentTheme => isDark ? darkTheme : lightTheme;
+
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
-      scaffoldBackgroundColor: bgTint,
+      brightness: Brightness.light,
+      scaffoldBackgroundColor: const Color(0xFFF4F7FE),
       colorScheme: ColorScheme.fromSeed(
+        brightness: Brightness.light,
         seedColor: primaryBlue,
         primary: primaryBlue,
-        surface: surface,
+        surface: Colors.white,
         error: danger,
       ),
       fontFamily: 'Roboto',
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         width: 420,
-        backgroundColor: textDark,
+        backgroundColor: const Color(0xFF0F172A),
+        contentTextStyle: const TextStyle(
+          color: textOnPrimary,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        elevation: 6,
+      ),
+    );
+  }
+
+  static ThemeData get darkTheme {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: const Color(0xFF0B1120),
+      colorScheme: ColorScheme.fromSeed(
+        brightness: Brightness.dark,
+        seedColor: primaryBlue,
+        primary: primaryBlue,
+        surface: const Color(0xFF111827),
+        error: danger,
+      ),
+      fontFamily: 'Roboto',
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        width: 420,
+        backgroundColor: const Color(0xFF1E293B),
         contentTextStyle: const TextStyle(
           color: textOnPrimary,
           fontSize: 13.5,

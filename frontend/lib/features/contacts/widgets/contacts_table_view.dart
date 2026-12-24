@@ -32,7 +32,7 @@ class ContactsTableView extends StatelessWidget {
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 color: c.contactType == 'COMPANY'
-                    ? Colors.white
+                    ? AppTheme.textOnPrimary
                     : AppTheme.primaryBlue,
               ),
             ),

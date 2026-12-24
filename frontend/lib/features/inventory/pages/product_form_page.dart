@@ -224,17 +224,17 @@ class _ProductFormPageState extends State<ProductFormPage> {
     required VoidCallback onPressed,
     Color? activeBgColor,
   }) {
-    final bg = activeBgColor ?? const Color(0xFF1E3A8A);
+    final bg = activeBgColor ?? AppTheme.primaryBlueDark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Material(
-        color: isActive ? bg.withValues(alpha: 0.9) : Colors.transparent,
+        color: isActive ? bg.withValues(alpha: 0.9) : AppTheme.transparent,
         borderRadius: BorderRadius.circular(6),
         child: InkWell(
           onTap: isAnyBusy ? null : onPressed,
           borderRadius: BorderRadius.circular(6),
-          splashColor: Colors.black.withValues(alpha: 0.28),
-          highlightColor: Colors.black.withValues(alpha: 0.2),
+          splashColor: AppTheme.shadowBlack.withValues(alpha: 0.28),
+          highlightColor: AppTheme.shadowBlack.withValues(alpha: 0.2),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: Row(
@@ -292,7 +292,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
               isActive: _busyAction == 'archive',
               isAnyBusy: _saving,
               onPressed: _toggleArchive,
-              activeBgColor: const Color(0xFF92400E),
+              activeBgColor: AppTheme.warningDark,
             ),
             _buildAppBarAction(
               label: 'Delete',
@@ -301,7 +301,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
               isActive: _busyAction == 'delete',
               isAnyBusy: _saving,
               onPressed: _confirmDelete,
-              activeBgColor: const Color(0xFF991B1B),
+              activeBgColor: AppTheme.dangerDark,
             ),
           ],
           _buildAppBarAction(
@@ -311,7 +311,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
             isActive: _busyAction == 'save',
             isAnyBusy: _saving,
             onPressed: _save,
-            activeBgColor: const Color(0xFF1E3A8A),
+            activeBgColor: AppTheme.primaryBlueDark,
           ),
           const SizedBox(width: 8),
         ],
@@ -505,7 +505,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: active ? AppTheme.primaryBlue : Colors.transparent,
+              color: active ? AppTheme.primaryBlue : AppTheme.transparent,
               width: 2.5,
             ),
           ),

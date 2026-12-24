@@ -17,10 +17,10 @@ Future<CategorySection?> showContactsCategoriesMenu(BuildContext context) {
     elevation: 6,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(6),
-      side: const BorderSide(color: AppTheme.borderLight),
+      side: BorderSide(color: AppTheme.borderLight),
     ),
     position: RelativeRect.fromLTRB(290, 50, width - 290, 0),
-    items: const [
+    items: [
       PopupMenuItem(
         value: CategorySection.contactTags,
         height: 36,

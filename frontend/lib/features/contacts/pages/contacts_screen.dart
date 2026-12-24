@@ -255,7 +255,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppTheme.surface,
             border: Border(bottom: BorderSide(color: AppTheme.borderLight)),
           ),
@@ -276,7 +276,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                     style: TextStyle(fontWeight: FontWeight.w600)),
               ),
               const SizedBox(width: 14),
-              const Text(
+              Text(
                 'Contacts',
                 style: TextStyle(
                   fontSize: 18,
@@ -292,9 +292,9 @@ class _ContactsScreenState extends State<ContactsScreen> {
                 elevation: 4,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
-                  side: const BorderSide(color: AppTheme.borderLight),
+                  side: BorderSide(color: AppTheme.borderLight),
                 ),
-                icon: const Icon(Icons.settings_rounded,
+                icon: Icon(Icons.settings_rounded,
                     size: 18, color: AppTheme.textDark),
                 onSelected: (value) {
                   if (value == 'export') {
@@ -312,7 +312,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                     );
                   }
                 },
-                itemBuilder: (_) => const [
+                itemBuilder: (_) => [
                   PopupMenuItem<String>(
                     value: 'import',
                     child: Row(
@@ -347,7 +347,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                   onSubmitted: (_) => _loadContacts(),
                   decoration: InputDecoration(
                     hintText: 'Search...',
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                         fontSize: 13.5, color: AppTheme.textMuted),
                     prefixIcon: const Icon(Icons.search_rounded, size: 18),
                     suffixIcon: _searchController.text.isNotEmpty
@@ -362,11 +362,11 @@ class _ContactsScreenState extends State<ContactsScreen> {
                     contentPadding: const EdgeInsets.symmetric(vertical: 0),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: AppTheme.borderLight),
+                      borderSide: BorderSide(color: AppTheme.borderLight),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: AppTheme.borderLight),
+                      borderSide: BorderSide(color: AppTheme.borderLight),
                     ),
                   ),
                 ),
@@ -466,7 +466,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                                 _filterType == 'archived'
                                     ? 'No archived contacts'
                                     : 'No contacts yet',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                   color: AppTheme.textDark,

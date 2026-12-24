@@ -32,7 +32,7 @@ class ModuleTopBar extends StatelessWidget {
         color: AppTheme.primaryBlue,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: AppTheme.shadowBlack.withValues(alpha: 0.08),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -44,13 +44,13 @@ class ModuleTopBar extends StatelessWidget {
             IconButton(
               onPressed: onAppsPressed,
               tooltip: 'Menu',
-              icon: const Icon(Icons.menu_rounded, color: AppTheme.surface, size: 22),
+              icon: Icon(Icons.menu_rounded, color: AppTheme.surface, size: 22),
             ),
           Icon(moduleIcon, color: AppTheme.surface, size: 20),
           const SizedBox(width: 8),
           Text(
             moduleTitle,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppTheme.surface,
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -73,7 +73,7 @@ class ModuleTopBar extends StatelessWidget {
                             horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(
                           color: active
-                              ? Colors.white.withValues(alpha: 0.18)
+                              ? AppTheme.textOnPrimary.withValues(alpha: 0.18)
                               : AppTheme.transparent,
                           borderRadius: BorderRadius.circular(8),
                         ),
