@@ -151,8 +151,18 @@ class _ContactsScreenState extends State<ContactsScreen> {
     });
   }
 
-  void _closeForm({bool reload = false}) {
+  void _closeForm({bool reload = false, ContactModel? saved, int? removedId}) {
     setState(() {
+      if (removedId != null) {
+        _contacts.removeWhere((c) => c.id == removedId);
+      } else if (saved != null) {
+        final idx = _contacts.indexWhere((c) => c.id == saved.id);
+        if (idx != -1) {
+          _contacts[idx] = saved;
+        } else {
+          _contacts.insert(0, saved);
+        }
+      }
       _editingContact = null;
       _showForm = false;
     });
@@ -184,7 +194,19 @@ class _ContactsScreenState extends State<ContactsScreen> {
           tabs: const ['Contacts', 'Categories'],
           activeTabIndex: _activeTab,
           onAppsPressed: widget.onBackToApps,
-          trailingActions: widget.trailingActions,
+          trailingActions: [
+            IconButton(
+              tooltip: 'Reload',
+              onPressed: _loadContacts,
+              icon: const Icon(
+                Icons.refresh_rounded,
+                size: 20,
+                color: AppTheme.textOnPrimary,
+              ),
+            ),
+            const SizedBox(width: 4),
+            ...?widget.trailingActions,
+          ],
           onTabSelected: (index) async {
             if (index == 1) {
               final selected = await showContactsCategoriesMenu(context);

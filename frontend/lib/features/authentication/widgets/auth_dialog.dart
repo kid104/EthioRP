@@ -148,27 +148,35 @@ class _AuthDialogState extends State<AuthDialog> {
     setState(() => _isLoading = true);
 
     try {
-      final Map<String, dynamic> result;
       if (_mode == AuthMode.login) {
-        result = await _authDatasource.login(
+        final result = await _authDatasource.login(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
+        if (!mounted) return;
+        Navigator.of(context).pop();
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => AppShell(user: result)),
+        );
       } else {
-        result = await _authDatasource.register(
+        await _authDatasource.register(
           fullName: _nameController.text.trim(),
           businessName: _businessController.text.trim(),
           email: _emailController.text.trim(),
           password: _passwordController.text,
           role: _selectedRole,
         );
+        if (!mounted) return;
+        final messenger = ScaffoldMessenger.of(context);
+        Navigator.of(context).pop();
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Registration successful! Please log in to continue.',
+            ),
+          ),
+        );
       }
-
-      if (!mounted) return;
-      Navigator.of(context).pop();
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => AppShell(user: result)),
-      );
     } catch (e) {
       if (!mounted) return;
       _showBottomPopup(

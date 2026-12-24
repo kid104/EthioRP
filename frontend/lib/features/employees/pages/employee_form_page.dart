@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import '../widgets/employee_kanban_card.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/app_toast.dart';
 import '../models/employee_model.dart';
 import '../service/employees_service.dart';
 
@@ -41,7 +42,8 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
 
   int? _departmentId;
   String? _avatarUrl;
-  bool _saving = false;
+  String? _busyAction; // 'save', 'archive', 'delete'
+  bool get _saving => _busyAction != null;
   late List<EmployeeSkillModel> _skills;
 
   @override
@@ -93,12 +95,10 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter the required employee name.')),
-      );
+      AppToast.error(context, 'Please enter the required employee name.');
       return;
     }
-    setState(() => _saving = true);
+    setState(() => _busyAction = 'save');
     try {
       final tags = _tagsCtrl.text
           .split(',')
@@ -128,189 +128,82 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
       );
 
       final saved = await widget.service.saveEmployee(payload);
-      if (mounted) Navigator.of(context).pop(saved);
+      if (mounted) {
+        AppToast.success(context, 'Employee saved successfully.');
+        Navigator.of(context).pop({'saved': saved});
+      }
     } catch (err) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Save failed: $err')),
-        );
+        AppToast.error(context, 'Save failed: $err');
       }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _busyAction = null);
     }
   }
 
   Future<void> _showAddSkillDialog() async {
     final empId = widget.initialEmployee?.id;
     if (empId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Save the employee first before adding skills.'),
-        ),
-      );
+      AppToast.info(context, 'Save the employee first before adding skills.');
       return;
     }
-
-    const otherOption = 'Other...';
     final typeCtrl = TextEditingController(text: 'Technical');
-    final customNameCtrl = TextEditingController();
+    final nameCtrl = TextEditingController();
     final levelCtrl = TextEditingController(text: 'Intermediate');
     double progress = 60;
-
-    // Seed immediately with the employee's local skills
-    final skillSet = <String>{
-      for (final s in _skills)
-        if (s.skillName.trim().isNotEmpty) s.skillName.trim(),
-    };
-    List<String> availableSkills = skillSet.toList()..sort();
-    String selectedSkill = availableSkills.isNotEmpty
-        ? availableSkills.first
-        : otherOption;
-
-    bool loadingSkills = true;
-    bool fetchStarted = false;
 
     final added = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDlg) {
-          // Kick off the backend fetch once, right after the dialog opens
-          if (!fetchStarted) {
-            fetchStarted = true;
-            widget.service
-                .listSkillsInventory()
-                .then((inventory) {
-                  if (!ctx.mounted) return;
-                  for (final s in inventory) {
-                    if (s.skillName.trim().isNotEmpty) {
-                      skillSet.add(s.skillName.trim());
-                    }
-                  }
-                  final updated = skillSet.toList()..sort();
-                  setDlg(() {
-                    availableSkills = updated;
-                    if (selectedSkill == otherOption &&
-                        customNameCtrl.text.isEmpty &&
-                        availableSkills.isNotEmpty) {
-                      selectedSkill = availableSkills.first;
-                    }
-                    loadingSkills = false;
-                  });
-                })
-                .catchError((_) {
-                  if (!ctx.mounted) return;
-                  setDlg(() => loadingSkills = false);
-                });
-          }
-
-          final dropdownItems = [...availableSkills, otherOption];
-
-          return AlertDialog(
-            backgroundColor: AppTheme.surface,
-            title: Text(
-              'Add Skill',
-              style: TextStyle(
-                color: AppTheme.textDark,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            content: SizedBox(
-              width: 360,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: typeCtrl,
-                    decoration: const InputDecoration(labelText: 'Skill Type'),
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    value: dropdownItems.contains(selectedSkill)
-                        ? selectedSkill
-                        : otherOption,
-                    decoration: InputDecoration(
-                      labelText: 'Skill Name',
-                      suffixIcon: loadingSkills
-                          ? const Padding(
-                              padding: EdgeInsets.all(12),
-                              child: SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              ),
-                            )
-                          : null,
-                    ),
-                    items: dropdownItems
-                        .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                        .toList(),
-                    onChanged: (v) {
-                      if (v != null) setDlg(() => selectedSkill = v);
-                    },
-                  ),
-                  if (selectedSkill == otherOption) ...[
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: customNameCtrl,
-                      autofocus: true,
-                      decoration: const InputDecoration(
-                        labelText: 'New Skill Name',
-                        hintText: 'e.g. Flutter, Amharic, Leadership',
+        builder: (ctx, setDlg) => AlertDialog(
+          title: const Text('Add Skill'),
+          content: SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(controller: typeCtrl, decoration: const InputDecoration(labelText: 'Skill Type')),
+                const SizedBox(height: 8),
+                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Skill Name')),
+                const SizedBox(height: 8),
+                TextField(controller: levelCtrl, decoration: const InputDecoration(labelText: 'Level')),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Text('Proficiency: ${progress.round()}%'),
+                    Expanded(
+                      child: Slider(
+                        value: progress,
+                        min: 0,
+                        max: 100,
+                        divisions: 20,
+                        onChanged: (v) => setDlg(() => progress = v),
                       ),
                     ),
                   ],
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: levelCtrl,
-                    decoration: const InputDecoration(labelText: 'Level'),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Text('Proficiency: ${progress.round()}%'),
-                      Expanded(
-                        child: Slider(
-                          value: progress,
-                          min: 0,
-                          max: 100,
-                          divisions: 20,
-                          onChanged: (v) => setDlg(() => progress = v),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel'),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Add'),
-              ),
-            ],
-          );
-        },
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Add'),
+            ),
+          ],
+        ),
       ),
     );
 
-    final finalSkillName = selectedSkill == otherOption
-        ? customNameCtrl.text.trim()
-        : selectedSkill;
-
-    if (added == true && finalSkillName.isNotEmpty) {
+    if (added == true && nameCtrl.text.trim().isNotEmpty) {
       final created = await widget.service.addSkill(
         empId,
         EmployeeSkillModel(
           employeeId: empId,
           employeeName: _nameCtrl.text.trim(),
           skillType: typeCtrl.text.trim(),
-          skillName: finalSkillName,
+          skillName: nameCtrl.text.trim(),
           levelName: levelCtrl.text.trim(),
           levelProgress: progress.round(),
         ),
@@ -323,7 +216,7 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
     final emp = widget.initialEmployee;
     if (emp?.id == null) return;
     final willArchive = emp!.active;
-    setState(() => _saving = true);
+    setState(() => _busyAction = 'archive');
     try {
       if (willArchive) {
         await widget.service.archiveEmployee(emp.id!);
@@ -331,20 +224,14 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
         await widget.service.restoreEmployee(emp.id!);
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(willArchive ? 'Employee archived.' : 'Employee restored.'),
-        ),
-      );
-      Navigator.of(context).pop(emp);
+      AppToast.info(context, willArchive ? 'Employee archived.' : 'Employee restored.');
+      Navigator.of(context).pop({'removedId': emp.id});
     } catch (err) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Status update failed: $err')),
-        );
+        AppToast.error(context, 'Status update failed: $err');
       }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _busyAction = null);
     }
   }
 
@@ -381,23 +268,74 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
     );
 
     if (confirmed != true || !mounted) return;
-    setState(() => _saving = true);
+    setState(() => _busyAction = 'delete');
     try {
       await widget.service.deleteEmployeePermanently(emp!.id!);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Employee deleted permanently.')),
-      );
-      Navigator.of(context).pop(emp);
+      AppToast.info(context, 'Employee deleted permanently.');
+      Navigator.of(context).pop({'removedId': emp.id});
     } catch (err) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Delete failed: $err')),
-        );
+        AppToast.error(context, 'Delete failed: $err');
       }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _busyAction = null);
     }
+  }
+
+  Widget _buildAppBarAction({
+    required String label,
+    required String loadingLabel,
+    required IconData icon,
+    required bool isActive,
+    required bool isAnyBusy,
+    required VoidCallback onPressed,
+    Color? activeBgColor,
+  }) {
+    final bg = activeBgColor ?? const Color(0xFF1E3A8A);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      child: Material(
+        color: isActive ? bg.withValues(alpha: 0.9) : Colors.transparent,
+        borderRadius: BorderRadius.circular(6),
+        child: InkWell(
+          onTap: isAnyBusy ? null : onPressed,
+          borderRadius: BorderRadius.circular(6),
+          splashColor: Colors.black.withValues(alpha: 0.28),
+          highlightColor: Colors.black.withValues(alpha: 0.2),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (isActive)
+                  const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppTheme.textOnPrimary,
+                    ),
+                  )
+                else
+                  Icon(icon, color: AppTheme.textOnPrimary, size: 18),
+                const SizedBox(width: 6),
+                Text(
+                  isActive ? loadingLabel : label,
+                  style: TextStyle(
+                    color: isAnyBusy && !isActive
+                        ? AppTheme.textOnPrimary.withValues(alpha: 0.5)
+                        : AppTheme.textOnPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -411,43 +349,35 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
         title: Text(isEdit ? widget.initialEmployee!.name : 'New Employee'),
         actions: [
           if (isEdit && widget.initialEmployee?.id != null) ...[
-            TextButton.icon(
-              onPressed: _saving ? null : _toggleArchive,
-              icon: Icon(
-                widget.initialEmployee!.active
-                    ? Icons.archive_outlined
-                    : Icons.unarchive_outlined,
-                color: AppTheme.textOnPrimary,
-                size: 18,
-              ),
-              label: Text(
-                widget.initialEmployee!.active ? 'Archive' : 'Restore',
-                style: TextStyle(
-                  color: AppTheme.textOnPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            _buildAppBarAction(
+              label: widget.initialEmployee!.active ? 'Archive' : 'Restore',
+              loadingLabel: widget.initialEmployee!.active ? 'Archiving...' : 'Restoring...',
+              icon: widget.initialEmployee!.active
+                  ? Icons.archive_outlined
+                  : Icons.unarchive_outlined,
+              isActive: _busyAction == 'archive',
+              isAnyBusy: _saving,
+              onPressed: _toggleArchive,
+              activeBgColor: const Color(0xFF92400E),
             ),
-            TextButton.icon(
-              onPressed: _saving ? null : _confirmAndDelete,
-              icon: Icon(
-                Icons.delete_forever_outlined,
-                color: AppTheme.textOnPrimary,
-                size: 18,
-              ),
-              label: Text(
-                'Delete',
-                style: TextStyle(
-                  color: AppTheme.textOnPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            _buildAppBarAction(
+              label: 'Delete',
+              loadingLabel: 'Deleting...',
+              icon: Icons.delete_forever_outlined,
+              isActive: _busyAction == 'delete',
+              isAnyBusy: _saving,
+              onPressed: _confirmAndDelete,
+              activeBgColor: const Color(0xFF991B1B),
             ),
           ],
-          TextButton.icon(
-            onPressed: _saving ? null : _save,
-            icon: Icon(Icons.save_outlined, color: AppTheme.textOnPrimary, size: 18),
-            label: Text('Save', style: TextStyle(color: AppTheme.textOnPrimary, fontWeight: FontWeight.w700)),
+          _buildAppBarAction(
+            label: 'Save',
+            loadingLabel: 'Saving...',
+            icon: Icons.save_outlined,
+            isActive: _busyAction == 'save',
+            isAnyBusy: _saving,
+            onPressed: _save,
+            activeBgColor: const Color(0xFF1E3A8A),
           ),
           const SizedBox(width: 8),
         ],

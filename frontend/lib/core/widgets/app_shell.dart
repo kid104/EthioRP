@@ -5,6 +5,7 @@ import 'menu_side_bar.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/contacts/pages/contacts_screen.dart';
 import '../../features/employees/pages/employees_screen.dart';
+import '../../features/inventory/pages/inventory_screen.dart';
 import '../../features/landing/landing_page.dart';
 import '../../features/apps/models/app_module_model.dart';
 import '../../features/apps/pages/apps_screen.dart';
@@ -235,7 +236,10 @@ class _AppShellState extends State<AppShell> {
             left: 0,
             child: Column(
               children: [
-                if (_selectedIndex != 2 && _selectedIndex != 3) _simpleTopBar(),
+                if (_selectedIndex != 2 &&
+                    _selectedIndex != 3 &&
+                    _selectedIndex != 4)
+                  _simpleTopBar(),
                 Expanded(child: _buildActivePage()),
               ],
             ),
@@ -295,6 +299,11 @@ class _AppShellState extends State<AppShell> {
           trailingActions: [
             _profileMenu(onDarkBar: true),
           ],
+        );
+      case 4:
+        return InventoryScreen(
+          onMenuPressed: () => setState(() => _isCollapsed = !_isCollapsed),
+          trailingActions: [_profileMenu(onDarkBar: true)],
         );
       case 3:
         return EmployeesScreen(

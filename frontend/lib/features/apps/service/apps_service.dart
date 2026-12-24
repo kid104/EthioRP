@@ -65,6 +65,7 @@ class AppsService {
         icon: Icons.inventory_2_rounded,
         iconColor: Color(0xFFEA580C),
         isInstalled: false,
+        shellIndex: 4,
       ),
       AppModuleModel(
         key: 'invoicing',

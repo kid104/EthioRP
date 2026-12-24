@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/app_toast.dart';
 import '../datasource/contacts_datasource.dart';
 import '../models/contact_model.dart';
 import '../utils/contact_image_helper.dart';
@@ -12,7 +13,7 @@ import '../../../shared/widgets/fullscreen_image_viewer.dart';
 class ContactFormScreen extends StatefulWidget {
   final ContactModel? existing;
   final ContactsDatasource datasource;
-  final void Function({bool reload}) onDone;
+  final void Function({bool reload, ContactModel? saved, int? removedId}) onDone;
   final int recordIndex;
   final int totalRecords;
   final VoidCallback? onPrevRecord;
@@ -53,7 +54,8 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
 
   String? _imageDataUri;
   Uint8List? _imageBytes;
-  bool _saving = false;
+  String? _busyAction; // 'save', 'archive', 'unarchive'
+  bool get _saving => _busyAction != null;
   int _activeSubTab = 0;
   List<ContactModel> _children = [];
 
@@ -176,7 +178,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
 
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() => _saving = true);
+    setState(() => _busyAction = 'save');
     try {
       final payload = ContactModel(
         id: widget.existing?.id,
@@ -200,48 +202,150 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
         active: widget.existing?.active ?? true,
         notes: _notesCtrl.text.trim(),
       );
+      final ContactModel saved;
       if (widget.existing?.id != null) {
-        await widget.datasource.updateContact(widget.existing!.id!, payload);
+        saved = await widget.datasource.updateContact(widget.existing!.id!, payload);
       } else {
-        await widget.datasource.createContact(payload);
+        saved = await widget.datasource.createContact(payload);
       }
       if (!mounted) return;
-      widget.onDone(reload: true);
+      AppToast.success(context, 'Contact saved successfully.');
+      widget.onDone(saved: saved);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString().replaceFirst('Exception: ', '')),
-          backgroundColor: AppTheme.danger,
-        ),
-      );
+      AppToast.error(context, e.toString().replaceFirst('Exception: ', ''));
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _busyAction = null);
     }
   }
 
   Future<void> _archive() async {
     if (widget.existing?.id == null) return;
-    setState(() => _saving = true);
+    setState(() => _busyAction = 'archive');
     try {
-      await widget.datasource.archiveContact(widget.existing!.id!);
+      final id = widget.existing!.id!;
+      await widget.datasource.archiveContact(id);
       if (!mounted) return;
-      widget.onDone(reload: true);
+      AppToast.info(context, 'Contact archived.');
+      widget.onDone(removedId: id);
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _busyAction = null);
     }
   }
 
   Future<void> _unarchive() async {
     if (widget.existing?.id == null) return;
-    setState(() => _saving = true);
+    setState(() => _busyAction = 'unarchive');
     try {
-      await widget.datasource.unarchiveContact(widget.existing!.id!);
+      final id = widget.existing!.id!;
+      await widget.datasource.unarchiveContact(id);
       if (!mounted) return;
-      widget.onDone(reload: true);
+      AppToast.info(context, 'Contact restored.');
+      widget.onDone(removedId: id);
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _busyAction = null);
     }
+  }
+
+  Future<void> _confirmDelete() async {
+    final c = widget.existing;
+    if (c?.id == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppTheme.surface,
+        title: const Text(
+          'Delete Contact Permanently?',
+          style: TextStyle(color: AppTheme.textDark, fontWeight: FontWeight.w700),
+        ),
+        content: Text(
+          'This will permanently remove ${c!.name}. This action cannot be undone.',
+          style: const TextStyle(color: AppTheme.textMuted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.danger,
+              foregroundColor: AppTheme.textOnPrimary,
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _busyAction = 'delete');
+    try {
+      final id = c!.id!;
+      await widget.datasource.deleteContactPermanently(id);
+      if (!mounted) return;
+      AppToast.info(context, 'Contact deleted permanently.');
+      widget.onDone(removedId: id);
+    } catch (e) {
+      if (mounted) {
+        AppToast.error(context, 'Delete failed: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _busyAction = null);
+    }
+  }
+
+  Widget _buildInventoryStyleAction({
+    required String label,
+    required String loadingLabel,
+    required IconData icon,
+    required bool isActive,
+    required bool isAnyBusy,
+    required VoidCallback onPressed,
+    required Color activeBgColor,
+    Color? idleColor,
+  }) {
+    final fg = idleColor ?? AppTheme.textDark;
+    return Material(
+      color: isActive ? activeBgColor : Colors.transparent,
+      borderRadius: BorderRadius.circular(6),
+      child: InkWell(
+        onTap: isAnyBusy ? null : onPressed,
+        borderRadius: BorderRadius.circular(6),
+        splashColor: Colors.black.withValues(alpha: 0.2),
+        highlightColor: Colors.black.withValues(alpha: 0.14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isActive)
+                const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppTheme.textOnPrimary,
+                  ),
+                )
+              else
+                Icon(icon, color: isAnyBusy ? fg.withValues(alpha: 0.4) : fg, size: 18),
+              const SizedBox(width: 6),
+              Text(
+                isActive ? loadingLabel : label,
+                style: TextStyle(
+                  color: isActive
+                      ? AppTheme.textOnPrimary
+                      : (isAnyBusy ? fg.withValues(alpha: 0.4) : fg),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -298,36 +402,73 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                 ),
               ],
               const Spacer(),
-              if (widget.existing != null)
-                TextButton.icon(
-                  onPressed:
-                      _saving ? null : (isArchived ? _unarchive : _archive),
-                  icon: Icon(
-                    isArchived
-                        ? Icons.unarchive_outlined
-                        : Icons.archive_outlined,
-                    size: 18,
-                  ),
-                  style: TextButton.styleFrom(
-                    foregroundColor: isArchived
-                        ? AppTheme.primaryBlue
-                        : AppTheme.danger,
-                  ),
-                  label: Text(isArchived ? 'Unarchive' : 'Archive'),
+              if (widget.existing?.id != null) ...[
+                _buildInventoryStyleAction(
+                  label: isArchived ? 'Restore' : 'Archive',
+                  loadingLabel: isArchived ? 'Restoring...' : 'Archiving...',
+                  icon: isArchived
+                      ? Icons.unarchive_outlined
+                      : Icons.archive_outlined,
+                  isActive: _busyAction == 'archive' || _busyAction == 'unarchive',
+                  isAnyBusy: _saving,
+                  onPressed: isArchived ? _unarchive : _archive,
+                  activeBgColor: const Color(0xFF92400E),
+                  idleColor: const Color(0xFF92400E),
                 ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 4),
+                _buildInventoryStyleAction(
+                  label: 'Delete',
+                  loadingLabel: 'Deleting...',
+                  icon: Icons.delete_forever_outlined,
+                  isActive: _busyAction == 'delete',
+                  isAnyBusy: _saving,
+                  onPressed: _confirmDelete,
+                  activeBgColor: const Color(0xFF991B1B),
+                  idleColor: AppTheme.danger,
+                ),
+                const SizedBox(width: 8),
+              ],
               OutlinedButton(
-                onPressed: () => widget.onDone(reload: false),
+                onPressed: _saving ? null : () => widget.onDone(reload: false),
                 child: const Text('Discard'),
               ),
               const SizedBox(width: 8),
               ElevatedButton(
                 onPressed: _saving ? null : _save,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryBlue,
+                  backgroundColor: _busyAction == 'save'
+                      ? const Color(0xFF1E3A8A)
+                      : AppTheme.primaryBlue,
+                  disabledBackgroundColor: _busyAction == 'save'
+                      ? const Color(0xFF1E3A8A)
+                      : AppTheme.primaryBlue.withValues(alpha: 0.5),
                   foregroundColor: AppTheme.textOnPrimary,
+                  disabledForegroundColor: AppTheme.textOnPrimary,
                 ),
-                child: Text(_saving ? 'Saving...' : 'Save'),
+                child: _busyAction == 'save'
+                    ? const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppTheme.textOnPrimary,
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Text('Saving...'),
+                        ],
+                      )
+                    : const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.save_outlined, size: 17),
+                          SizedBox(width: 6),
+                          Text('Save'),
+                        ],
+                      ),
               ),
               if (widget.recordIndex >= 0 && widget.totalRecords > 0) ...[
                 const SizedBox(width: 14),

@@ -3,7 +3,7 @@ package com.example.backend.modules.employees.service;
 import com.example.backend.modules.employees.dto.DepartmentDto;
 import com.example.backend.modules.employees.dto.EmployeeDto;
 import com.example.backend.modules.employees.dto.EmployeeSkillDto;
-import com.example.backend.modules.employees.model.Employee;
+import com.example.backend.modules.employees.entity.Employee;
 import com.example.backend.modules.employees.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

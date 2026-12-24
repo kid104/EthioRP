@@ -85,6 +85,20 @@ class AppTheme {
         error: danger,
       ),
       fontFamily: 'Roboto',
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        width: 420,
+        backgroundColor: textDark,
+        contentTextStyle: const TextStyle(
+          color: textOnPrimary,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        elevation: 6,
+      ),
     );
   }
 }

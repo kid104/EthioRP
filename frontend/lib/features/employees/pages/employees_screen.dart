@@ -110,7 +110,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
   }
 
   Future<void> _openForm([EmployeeModel? employee]) async {
-    final saved = await Navigator.of(context).push<EmployeeModel>(
+    final res = await Navigator.of(context).push<Map<String, dynamic>>(
       MaterialPageRoute(
         builder: (_) => EmployeeFormPage(
           initialEmployee: employee,
@@ -119,7 +119,21 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
         ),
       ),
     );
-    if (saved != null) _loadAll();
+    if (res == null) return;
+    final removedId = res['removedId'] as int?;
+    final saved = res['saved'] as EmployeeModel?;
+    setState(() {
+      if (removedId != null) {
+        _employees.removeWhere((e) => e.id == removedId);
+      } else if (saved != null) {
+        final idx = _employees.indexWhere((e) => e.id == saved.id);
+        if (idx != -1) {
+          _employees[idx] = saved;
+        } else {
+          _employees.insert(0, saved);
+        }
+      }
+    });
   }
 
   @override
@@ -132,7 +146,19 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           tabs: const ['Employees', 'Departments', 'Reporting'],
           activeTabIndex: _activeTab,
           onAppsPressed: widget.onMenuPressed,
-          trailingActions: widget.trailingActions,
+          trailingActions: [
+            IconButton(
+              tooltip: 'Reload',
+              onPressed: _loadAll,
+              icon: const Icon(
+                Icons.refresh_rounded,
+                size: 20,
+                color: AppTheme.textOnPrimary,
+              ),
+            ),
+            const SizedBox(width: 4),
+            ...?widget.trailingActions,
+          ],
           onTabSelected: (index) async {
             if (index == 2) {
               final choice = await showMenu<String>(
@@ -157,7 +183,6 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               );
               if (choice == 'skills_inventory' && mounted) {
                 setState(() => _activeTab = 2);
-                _loadAll();
               }
             } else {
               setState(() => _activeTab = index);
@@ -338,10 +363,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                       const SizedBox(height: 6),
                       _filterTile(
                         label: 'All',
-                        count: _departments.fold<int>(
-                          0,
-                          (sum, d) => sum + d.employeeCount,
-                        ),
+                        count: _employees.length,
                         selected: _selectedDepartmentId == null,
                         onTap: () {
                           setState(() => _selectedDepartmentId = null);
