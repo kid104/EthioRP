@@ -1,10 +1,12 @@
 spring:
   application:
     name: ethiorp-backend
+  config:
+    import: optional:file:.env[.properties]
   datasource:
-    url: jdbc:mysql://localhost:3306/erp?useSSL=false&serverTimezone=UTC&characterEncoding=UTF-8
-    username: root
-    password: "" # Leave blank if your XAMPP root has no password
+    url: jdbc:mysql://${TIDB_HOST}:4000/erp?sslMode=VERIFY_IDENTITY&useSSL=true&serverTimezone=UTC&characterEncoding=UTF-8
+    username: ${TIDB_USER}
+    password: ${TIDB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
@@ -12,7 +14,7 @@ spring:
     show-sql: true
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.MySQL8Dialect
+        dialect: org.hibernate.dialect.MySQLDialect
 
 server:
   port: 8080
