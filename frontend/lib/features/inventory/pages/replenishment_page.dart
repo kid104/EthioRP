@@ -12,10 +12,10 @@ class ReplenishmentPage extends StatefulWidget {
   const ReplenishmentPage({super.key});
 
   @override
-  State<ReplenishmentPage> createState() => _ReplenishmentPageState();
+  ReplenishmentPageState createState() => ReplenishmentPageState();
 }
 
-class _ReplenishmentPageState extends State<ReplenishmentPage> {
+class ReplenishmentPageState extends State<ReplenishmentPage> {
   final _ds = InventoryPhase2cDatasource();
   final _p2a = InventoryPhase2aDatasource();
   final _productSvc = InventoryService();
@@ -31,6 +31,8 @@ class _ReplenishmentPageState extends State<ReplenishmentPage> {
     super.initState();
     _load();
   }
+
+  Future<void> reload() => _load();
 
   Future<void> _load() async {
     setState(() => _loading = true);
@@ -231,8 +233,7 @@ class _ReplenishmentPageState extends State<ReplenishmentPage> {
                   _load();
                 },
               ),
-              const SizedBox(width: 8),
-              IconButton(tooltip: 'Reload', icon: Icon(Icons.refresh_rounded, color: AppTheme.textDark), onPressed: _load),
+
             ],
           ),
         ),

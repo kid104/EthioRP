@@ -1,3 +1,4 @@
+import '../../../core/state/app_stores.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_toast.dart';
@@ -172,6 +173,17 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
     }
   }
 
+  void _upsertLocalOrder(PurchaseOrderModel updated) {
+    final idx = _orders.indexWhere((o) => o.id == updated.id);
+    setState(() {
+      if (idx != -1) {
+        _orders[idx] = updated;
+      } else {
+        _orders.insert(0, updated);
+      }
+    });
+  }
+
   Future<void> _sendRfq() async {
     setState(() => _busyAction = 'send');
     try {
@@ -182,7 +194,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
       final updated = await _ds.sendRfq(_selected!.id!);
       if (!mounted) return;
       AppToast.success(context, 'RFQ ${updated.reference} marked as Sent (with pricing).');
-      await _loadAll();
+      _upsertLocalOrder(updated);
       if (mounted) _openForm(updated);
     } catch (e) {
       if (mounted) AppToast.error(context, '$e');
@@ -199,6 +211,12 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
       }
       if (_selected?.id == null) return;
       final updated = await _ds.confirmOrder(_selected!.id!);
+      AppStores.markDirty(const [
+        DataTopic.inventoryOverview,
+        DataTopic.inventoryTransfers,
+        DataTopic.inventoryMoves,
+        DataTopic.purchaseOrders,
+      ]);
       if (!mounted) return;
       AppToast.success(
         context,
@@ -206,7 +224,7 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
             ? 'Order confirmed! Receipt ${updated.receiptTransferRef} created.'
             : 'Order ${updated.reference} confirmed.',
       );
-      await _loadAll();
+      _upsertLocalOrder(updated);
       if (mounted) _openForm(updated);
     } catch (e) {
       if (mounted) AppToast.error(context, '$e');
@@ -219,9 +237,14 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
     if (_selected?.id == null) return;
     try {
       final updated = await _ds.cancelOrder(_selected!.id!);
+      AppStores.markDirty(const [
+        DataTopic.inventoryOverview,
+        DataTopic.inventoryTransfers,
+        DataTopic.purchaseOrders,
+      ]);
       if (!mounted) return;
       AppToast.info(context, 'Order ${updated.reference} cancelled.');
-      await _loadAll();
+      _upsertLocalOrder(updated);
       if (mounted) _openForm(updated);
     } catch (e) {
       if (mounted) AppToast.error(context, '$e');
@@ -347,17 +370,18 @@ class _PurchaseScreenState extends State<PurchaseScreen> {
               _showingForm = false;
               _selected = null;
             });
-            if (index == 0 || index == 1) _loadAll();
           },
         ),
         Expanded(
-          child: _activeTab == 2
-              ? VendorPricelistsPage(ds: _ds, vendors: _vendors, products: _products)
-              : _activeTab == 3
-                  ? PurchaseAnalysisPage(orders: _orders)
-                  : _showingForm
-                      ? _buildFormView()
-                      : _buildOrdersBody(),
+          child: IndexedStack(
+            index: _activeTab.clamp(0, 3),
+            children: [
+              (_showingForm && _activeTab == 0) ? _buildFormView() : _buildOrdersBody(),
+              (_showingForm && _activeTab == 1) ? _buildFormView() : _buildOrdersBody(),
+              VendorPricelistsPage(ds: _ds, vendors: _vendors, products: _products),
+              PurchaseAnalysisPage(orders: _orders),
+            ],
+          ),
         ),
       ],
     );

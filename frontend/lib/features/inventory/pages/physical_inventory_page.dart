@@ -8,10 +8,10 @@ class PhysicalInventoryPage extends StatefulWidget {
   const PhysicalInventoryPage({super.key});
 
   @override
-  State<PhysicalInventoryPage> createState() => _PhysicalInventoryPageState();
+  PhysicalInventoryPageState createState() => PhysicalInventoryPageState();
 }
 
-class _PhysicalInventoryPageState extends State<PhysicalInventoryPage> {
+class PhysicalInventoryPageState extends State<PhysicalInventoryPage> {
   final _ds = InventoryPhase2aDatasource();
   List<StockQuantModel> _quants = [];
   List<StockLocationModel> _internalLocations = [];
@@ -23,6 +23,8 @@ class _PhysicalInventoryPageState extends State<PhysicalInventoryPage> {
     super.initState();
     _load();
   }
+
+  Future<void> reload() => _load();
 
   Future<void> _load() async {
     setState(() => _loading = true);
@@ -165,12 +167,7 @@ class _PhysicalInventoryPageState extends State<PhysicalInventoryPage> {
                   },
                 ),
               ),
-              const Spacer(),
-              IconButton(
-                tooltip: 'Reload',
-                icon: Icon(Icons.refresh_rounded, color: AppTheme.textDark),
-                onPressed: _load,
-              ),
+
             ],
           ),
         ),

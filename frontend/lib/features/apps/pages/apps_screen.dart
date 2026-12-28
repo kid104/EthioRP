@@ -36,8 +36,7 @@ class _AppsScreenState extends State<AppsScreen> {
     return widget.modules.where((m) {
       if (q.isEmpty) return true;
       return m.title.toLowerCase().contains(q) ||
-          m.technicalName.toLowerCase().contains(q) ||
-          m.description.toLowerCase().contains(q);
+          m.technicalName.toLowerCase().contains(q);
     }).toList();
   }
 

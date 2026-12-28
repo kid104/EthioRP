@@ -34,11 +34,21 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
   // 0=Overview, 1=Transfers, 2=Products, 3=Physical Inventory,
   // 4=Replenishment, 5=Moves History, 6=Warehouses, 7=Locations, 8=Operation Types
-  int _activeTab = 2;
+  int _activeTab = 0;
   final Set<int> _visitedTabs = {2};
   int _warehousesResetToken = 0;
   int _locationsResetToken = 0;
   int? _selectedOperationTypeId;
+  String _selectedPeriod = 'ALL';
+  final _overviewKey = GlobalKey<InventoryOverviewPageState>();
+  final _transfersKey = GlobalKey<TransfersPageState>();
+  final _physicalKey = GlobalKey<PhysicalInventoryPageState>();
+  final _replenishmentKey = GlobalKey<ReplenishmentPageState>();
+  final _movesKey = GlobalKey<MovesHistoryPageState>();
+  final _warehousesKey = GlobalKey<WarehousesPageState>();
+  final _locationsKey = GlobalKey<LocationsPageState>();
+  final _opTypesKey = GlobalKey<OperationTypesPageState>();
+
   int _viewMode = 0; // 0 = Kanban, 1 = List
   int _currentPage = 0;
   static const int _pageSize = 40;
@@ -159,7 +169,39 @@ class _InventoryScreenState extends State<InventoryScreen> {
           activeTabIndex: _activeTab,
           onAppsPressed: widget.onMenuPressed,
           trailingActions: [
-            ReloadIconButton(onReload: _loadProducts),
+            ReloadIconButton(
+              onReload: () async {
+                switch (_activeTab) {
+                  case 0:
+                    await _overviewKey.currentState?.reload();
+                    break;
+                  case 1:
+                    await _transfersKey.currentState?.reload();
+                    break;
+                  case 2:
+                    await _loadProducts();
+                    break;
+                  case 3:
+                    await _physicalKey.currentState?.reload();
+                    break;
+                  case 4:
+                    await _replenishmentKey.currentState?.reload();
+                    break;
+                  case 5:
+                    await _movesKey.currentState?.reload();
+                    break;
+                  case 6:
+                    await _warehousesKey.currentState?.reload();
+                    break;
+                  case 7:
+                    await _locationsKey.currentState?.reload();
+                    break;
+                  case 8:
+                    await _opTypesKey.currentState?.reload();
+                    break;
+                }
+              },
+            ),
             const SizedBox(width: 4),
             ...?widget.trailingActions,
           ],
@@ -168,7 +210,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
             _visitedTabs.add(index);
             if (index == 6) _warehousesResetToken++;
             if (index == 7) _locationsResetToken++;
-            if (index != 1) _selectedOperationTypeId = null;
+            if (index != 1) {
+              _selectedOperationTypeId = null;
+              _selectedPeriod = 'ALL';
+            }
           }),
         ),
         Expanded(
@@ -177,8 +222,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
             children: [
               _visitedTabs.contains(0)
                   ? InventoryOverviewPage(
-                      onOpenOperationType: (opId) => setState(() {
+                      key: _overviewKey,
+                      onOpenOperationType: (opId, period) => setState(() {
                         _selectedOperationTypeId = opId;
+                        _selectedPeriod = period;
                         _activeTab = 1;
                         _visitedTabs.add(1);
                       }),
@@ -186,17 +233,38 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   : const SizedBox.shrink(),
               _visitedTabs.contains(1)
                   ? TransfersPage(
-                      key: ValueKey('transfers_${_selectedOperationTypeId ?? "all"}'),
+                      key: _transfersKey,
                       initialOperationTypeId: _selectedOperationTypeId,
+                      initialPeriod: _selectedPeriod,
                     )
                   : const SizedBox.shrink(),
-              _visitedTabs.contains(2) ? _buildProductsView() : const SizedBox.shrink(),
-              _visitedTabs.contains(3) ? const PhysicalInventoryPage() : const SizedBox.shrink(),
-              _visitedTabs.contains(4) ? const ReplenishmentPage() : const SizedBox.shrink(),
-              _visitedTabs.contains(5) ? const MovesHistoryPage() : const SizedBox.shrink(),
-              _visitedTabs.contains(6) ? WarehousesPage(resetToken: _warehousesResetToken) : const SizedBox.shrink(),
-              _visitedTabs.contains(7) ? LocationsPage(resetToken: _locationsResetToken) : const SizedBox.shrink(),
-              _visitedTabs.contains(8) ? const OperationTypesPage() : const SizedBox.shrink(),
+              _visitedTabs.contains(2)
+                  ? _buildProductsView()
+                  : const SizedBox.shrink(),
+              _visitedTabs.contains(3)
+                  ? PhysicalInventoryPage(key: _physicalKey)
+                  : const SizedBox.shrink(),
+              _visitedTabs.contains(4)
+                  ? ReplenishmentPage(key: _replenishmentKey)
+                  : const SizedBox.shrink(),
+              _visitedTabs.contains(5)
+                  ? MovesHistoryPage(key: _movesKey)
+                  : const SizedBox.shrink(),
+              _visitedTabs.contains(6)
+                  ? WarehousesPage(
+                      key: _warehousesKey,
+                      resetToken: _warehousesResetToken,
+                    )
+                  : const SizedBox.shrink(),
+              _visitedTabs.contains(7)
+                  ? LocationsPage(
+                      key: _locationsKey,
+                      resetToken: _locationsResetToken,
+                    )
+                  : const SizedBox.shrink(),
+              _visitedTabs.contains(8)
+                  ? OperationTypesPage(key: _opTypesKey)
+                  : const SizedBox.shrink(),
             ],
           ),
         ),
@@ -240,7 +308,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   borderRadius: BorderRadius.circular(10),
                   side: BorderSide(color: AppTheme.borderLight),
                 ),
-                icon: Icon(Icons.settings_rounded, size: 18, color: AppTheme.textDark),
+                icon: Icon(
+                  Icons.settings_rounded,
+                  size: 18,
+                  color: AppTheme.textDark,
+                ),
                 onSelected: (value) {
                   if (value == 'export') {
                     ProductCsvExporter.export(
@@ -255,9 +327,19 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     value: 'export',
                     child: Row(
                       children: [
-                        Icon(Icons.download_rounded, size: 18, color: AppTheme.textDark),
+                        Icon(
+                          Icons.download_rounded,
+                          size: 18,
+                          color: AppTheme.textDark,
+                        ),
                         const SizedBox(width: 10),
-                        Text('Export All', style: TextStyle(fontSize: 13.5, color: AppTheme.textDark)),
+                        Text(
+                          'Export All',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: AppTheme.textDark,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -291,7 +373,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: _showArchived ? AppTheme.primaryBlue : AppTheme.textDark,
+                    color: _showArchived
+                        ? AppTheme.primaryBlue
+                        : AppTheme.textDark,
                   ),
                 ),
                 selected: _showArchived,
@@ -303,13 +387,20 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 checkmarkColor: AppTheme.primaryBlue,
               ),
               const SizedBox(width: 12),
-              Text(_pageRangeLabel, style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted)),
+              Text(
+                _pageRangeLabel,
+                style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
+              ),
               IconButton(
-                onPressed: _currentPage > 0 ? () => setState(() => _currentPage--) : null,
+                onPressed: _currentPage > 0
+                    ? () => setState(() => _currentPage--)
+                    : null,
                 icon: const Icon(Icons.chevron_left),
               ),
               IconButton(
-                onPressed: _currentPage + 1 < _totalPages ? () => setState(() => _currentPage++) : null,
+                onPressed: _currentPage + 1 < _totalPages
+                    ? () => setState(() => _currentPage++)
+                    : null,
                 icon: const Icon(Icons.chevron_right),
               ),
               ToggleButtons(
@@ -329,17 +420,15 @@ class _InventoryScreenState extends State<InventoryScreen> {
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _products.isEmpty
-                  ? Center(
-                      child: Text(
-                        _showArchived
-                            ? 'No archived products.'
-                            : 'No products yet. Click New to add your first product.',
-                        style: TextStyle(color: AppTheme.textMuted, fontSize: 14),
-                      ),
-                    )
-                  : _viewMode == 0
-                      ? _buildKanban()
-                      : _buildList(),
+              ? Center(
+                  child: Text(
+                    _showArchived ? 'No archived products.' : 'No products yet. Click New to add your first product.',
+                    style: TextStyle(color: AppTheme.textMuted, fontSize: 14),
+                  ),
+                )
+              : _viewMode == 0
+              ? _buildKanban()
+              : _buildList(),
         ),
       ],
     );
@@ -352,10 +441,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
         final cols = c.maxWidth >= 1100
             ? 4
             : c.maxWidth >= 820
-                ? 3
-                : c.maxWidth >= 560
-                    ? 2
-                    : 1;
+            ? 3
+            : c.maxWidth >= 560
+            ? 2
+            : 1;
         return GridView.builder(
           padding: const EdgeInsets.all(16),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -381,7 +470,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
       color: AppTheme.surface,
       child: ListView.separated(
         itemCount: items.length,
-        separatorBuilder: (_, __) => Divider(height: 1, color: AppTheme.borderLight),
+        separatorBuilder: (_, __) =>
+            Divider(height: 1, color: AppTheme.borderLight),
         itemBuilder: (_, i) {
           final p = items[i];
           return ListTile(
@@ -393,10 +483,17 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 color: p.favorite ? AppTheme.warning : AppTheme.textMuted,
               ),
             ),
-            title: Text(p.name, style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textDark)),
+            title: Text(
+              p.name,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textDark,
+              ),
+            ),
             subtitle: Text(
               [
-                if (p.internalRef != null && p.internalRef!.isNotEmpty) '[${p.internalRef}]',
+                if (p.internalRef != null && p.internalRef!.isNotEmpty)
+                  '[${p.internalRef}]',
                 if (p.category != null && p.category!.isNotEmpty) p.category!,
               ].join(' · '),
               style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
@@ -404,11 +501,19 @@ class _InventoryScreenState extends State<InventoryScreen> {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('\$ ${p.salesPrice.toStringAsFixed(2)}', style: TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textDark)),
+                Text(
+                  '\$ ${p.salesPrice.toStringAsFixed(2)}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textDark,
+                  ),
+                ),
                 const SizedBox(width: 24),
                 Text(
                   p.productType == 'GOODS'
-                      ? (p.trackInventory ? 'On hand: ${p.quantityOnHand.toStringAsFixed(2)}' : 'Not tracked')
+                      ? (p.trackInventory
+                            ? 'On hand: ${p.quantityOnHand.toStringAsFixed(2)}'
+                            : 'Not tracked')
                       : p.productType,
                   style: TextStyle(color: AppTheme.textMuted, fontSize: 12.5),
                 ),

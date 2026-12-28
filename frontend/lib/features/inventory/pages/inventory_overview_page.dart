@@ -4,19 +4,24 @@ import '../../../shared/widgets/app_toast.dart';
 import '../datasource/inventory_phase2b_datasource.dart';
 import '../models/transfer_models.dart';
 
+/// Callback signature when a user clicks an overview card or one of its 5 time bars.
+/// [period] is one of: 'ALL', 'BEFORE', 'YESTERDAY', 'TODAY', 'TOMORROW', 'AFTER'.
+typedef OpenOperationTypeCallback = void Function(int operationTypeId, String period);
+
 class InventoryOverviewPage extends StatefulWidget {
-  final ValueChanged<int>? onOpenOperationType;
+  final OpenOperationTypeCallback? onOpenOperationType;
   const InventoryOverviewPage({super.key, this.onOpenOperationType});
 
   @override
-  State<InventoryOverviewPage> createState() => _InventoryOverviewPageState();
+  InventoryOverviewPageState createState() => InventoryOverviewPageState();
 }
 
-class _InventoryOverviewPageState extends State<InventoryOverviewPage> {
+class InventoryOverviewPageState extends State<InventoryOverviewPage> {
   final _ds = InventoryPhase2bDatasource();
   final _searchCtrl = TextEditingController();
 
   List<OperationOverviewCardModel> _cards = [];
+  List<StockTransferModel> _allTransfers = [];
   bool _loading = true;
   String _searchQuery = '';
   String _filterCode = 'ALL'; // ALL | INCOMING | OUTGOING | INTERNAL
@@ -33,16 +38,79 @@ class _InventoryOverviewPageState extends State<InventoryOverviewPage> {
     super.dispose();
   }
 
+  Future<void> reload() => _load();
+
   Future<void> _load() async {
     setState(() => _loading = true);
     try {
-      final rows = await _ds.fetchOverview();
-      if (mounted) setState(() => _cards = rows);
+      final results = await Future.wait([
+        _ds.fetchOverview(),
+        _ds.fetchTransfers(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _cards = results[0] as List<OperationOverviewCardModel>;
+        _allTransfers = results[1] as List<StockTransferModel>;
+      });
     } catch (e) {
       if (mounted) AppToast.error(context, '$e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Bucket open transfers for a given operationTypeId into:
+  /// [BEFORE, YESTERDAY, TODAY, TOMORROW, AFTER]
+  DateTime? _parseLocalDate(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    final datePart = raw.split('T').first;
+    final parts = datePart.split('-');
+    if (parts.length == 3) {
+      final y = int.tryParse(parts[0]);
+      final m = int.tryParse(parts[1]);
+      final d = int.tryParse(parts[2]);
+      if (y != null && m != null && d != null) return DateTime(y, m, d);
+    }
+    final dt = DateTime.tryParse(raw)?.toLocal();
+    return dt == null ? null : DateTime(dt.year, dt.month, dt.day);
+  }
+
+  Map<String, int> _bucketsFor(int operationTypeId) {
+    final counts = <String, int>{
+      'BEFORE': 0,
+      'YESTERDAY': 0,
+      'TODAY': 0,
+      'TOMORROW': 0,
+      'AFTER': 0,
+    };
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final tomorrow = today.add(const Duration(days: 1));
+
+    for (final t in _allTransfers) {
+      if (t.operationTypeId != operationTypeId) continue;
+      if (t.state.toUpperCase() == 'DONE' || t.state.toUpperCase() == 'CANCELLED') {
+        continue;
+      }
+      final d = _parseLocalDate(t.scheduledDate);
+      if (d == null) {
+        counts['TODAY'] = counts['TODAY']! + 1;
+        continue;
+      }
+      if (d.isBefore(yesterday)) {
+        counts['BEFORE'] = counts['BEFORE']! + 1;
+      } else if (d == yesterday) {
+        counts['YESTERDAY'] = counts['YESTERDAY']! + 1;
+      } else if (d == today) {
+        counts['TODAY'] = counts['TODAY']! + 1;
+      } else if (d == tomorrow) {
+        counts['TOMORROW'] = counts['TOMORROW']! + 1;
+      } else {
+        counts['AFTER'] = counts['AFTER']! + 1;
+      }
+    }
+    return counts;
   }
 
   List<OperationOverviewCardModel> get _filteredCards {
@@ -72,15 +140,6 @@ class _InventoryOverviewPageState extends State<InventoryOverviewPage> {
   @override
   Widget build(BuildContext context) {
     final items = _filteredCards;
-    final maxBarValue = items.fold<int>(
-      1,
-      (prev, c) {
-        final v = c.toProcessCount > c.lateCount ? c.toProcessCount : c.lateCount;
-        final total = c.lateCount + c.todayCount + c.futureCount;
-        final candidate = total > v ? total : v;
-        return candidate > prev ? candidate : prev;
-      },
-    );
 
     return Column(
       children: [
@@ -101,20 +160,7 @@ class _InventoryOverviewPageState extends State<InventoryOverviewPage> {
                   color: AppTheme.textDark,
                 ),
               ),
-              const SizedBox(width: 6),
-              PopupMenuButton<String>(
-                tooltip: 'Actions',
-                padding: EdgeInsets.zero,
-                icon: Icon(Icons.settings_rounded, size: 17, color: AppTheme.textDark),
-                onSelected: (v) {
-                  if (v == 'reload') _load();
-                },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'reload', child: Text('Reload Overview')),
-                ],
-              ),
               const Spacer(),
-              // Centered search bar with filter dropdown
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 460),
                 child: SizedBox(
@@ -174,34 +220,6 @@ class _InventoryOverviewPageState extends State<InventoryOverviewPage> {
                 items.isEmpty ? '0 / 0' : '1-${items.length} / ${items.length}',
                 style: TextStyle(fontSize: 13, color: AppTheme.textDark),
               ),
-              const SizedBox(width: 8),
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF3F4F6),
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: AppTheme.borderLight),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      iconSize: 18,
-                      padding: const EdgeInsets.all(6),
-                      constraints: const BoxConstraints(),
-                      onPressed: null,
-                      icon: const Icon(Icons.chevron_left),
-                    ),
-                    Container(width: 1, height: 20, color: AppTheme.borderLight),
-                    IconButton(
-                      iconSize: 18,
-                      padding: const EdgeInsets.all(6),
-                      constraints: const BoxConstraints(),
-                      onPressed: null,
-                      icon: const Icon(Icons.chevron_right),
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
         ),
@@ -227,17 +245,16 @@ class _InventoryOverviewPageState extends State<InventoryOverviewPage> {
                       itemCount: items.length,
                       itemBuilder: (_, i) {
                         final c = items[i];
+                        final buckets = _bucketsFor(c.operationTypeId);
                         final totalOps = c.lateCount + c.todayCount + c.futureCount;
-                        final barMetric = c.lateCount > 0 ? c.lateCount : c.toProcessCount;
-                        final barRatio = (barMetric / maxBarValue).clamp(0.08, 1.0);
                         return _OverviewCard(
                           card: c,
                           buttonLabel: _buttonLabel(c),
                           waitingCount: c.todayCount,
                           lateCount: c.lateCount,
                           operationsCount: totalOps > 0 ? totalOps : c.toProcessCount,
-                          barRatio: barMetric == 0 ? 0.0 : barRatio,
-                          onOpen: () => widget.onOpenOperationType?.call(c.operationTypeId),
+                          buckets: buckets,
+                          onOpen: (period) => widget.onOpenOperationType?.call(c.operationTypeId, period),
                         );
                       },
                     ),
@@ -253,8 +270,8 @@ class _OverviewCard extends StatelessWidget {
   final int waitingCount;
   final int lateCount;
   final int operationsCount;
-  final double barRatio;
-  final VoidCallback onOpen;
+  final Map<String, int> buckets;
+  final ValueChanged<String> onOpen;
 
   const _OverviewCard({
     required this.card,
@@ -262,12 +279,25 @@ class _OverviewCard extends StatelessWidget {
     required this.waitingCount,
     required this.lateCount,
     required this.operationsCount,
-    required this.barRatio,
+    required this.buckets,
     required this.onOpen,
   });
 
   @override
   Widget build(BuildContext context) {
+    final specs = [
+      ('BEFORE', 'Before', const Color(0xFFE35A6E)),
+      ('YESTERDAY', 'Yesterday', const Color(0xFFEF7E56)),
+      ('TODAY', 'Today', const Color(0xFFF5A65B)),
+      ('TOMORROW', 'Tomorrow', const Color(0xFF60A5FA)),
+      ('AFTER', 'After', const Color(0xFF34D399)),
+    ];
+
+    final maxCount = specs.fold<int>(
+      1,
+      (prev, s) => (buckets[s.$1] ?? 0) > prev ? (buckets[s.$1] ?? 0) : prev,
+    );
+
     return Container(
       decoration: BoxDecoration(
         color: AppTheme.surface,
@@ -278,7 +308,6 @@ class _OverviewCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Title + overflow menu
           Row(
             children: [
               Expanded(
@@ -297,7 +326,7 @@ class _OverviewCard extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 icon: Icon(Icons.more_vert, size: 18, color: AppTheme.textDark),
                 onSelected: (v) {
-                  if (v == 'open') onOpen();
+                  if (v == 'open') onOpen('ALL');
                 },
                 itemBuilder: (_) => const [
                   PopupMenuItem(value: 'open', child: Text('View Transfers')),
@@ -306,15 +335,14 @@ class _OverviewCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          // Action button on left + stats table on right
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ElevatedButton(
-                onPressed: onOpen,
+                onPressed: () => onOpen('ALL'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryBlue,
-                  foregroundColor: AppTheme.textOnPrimary,
+                  backgroundColor: const Color(0xFF714B67),
+                  foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
@@ -340,18 +368,47 @@ class _OverviewCard extends StatelessWidget {
             ],
           ),
           const Spacer(),
-          // Bottom bar chart matching the red/coral bar in the mockup
+          // 5 interactive sections: Before, Yesterday, Today, Tomorrow, After
           SizedBox(
-            height: 118,
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: barRatio <= 0
-                  ? const SizedBox.shrink()
-                  : Container(
-                      width: 64,
-                      height: 118 * barRatio,
-                      color: const Color(0xFFE35A6E),
+            height: 124,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: specs.map((s) {
+                final key = s.$1;
+                final label = s.$2;
+                final color = s.$3;
+                final count = buckets[key] ?? 0;
+                final barHeight = count == 0 ? 0.0 : (112.0 * (count / maxCount)).clamp(16.0, 112.0);
+                final orderLabel = count == 1 ? 'order' : 'orders';
+                return Expanded(
+                  child: Tooltip(
+                    message: '$label: $count $orderLabel',
+                    preferBelow: false,
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onOpen(key),
+                        child: Container(
+                          height: 124,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          alignment: Alignment.bottomCenter,
+                          child: count == 0
+                              ? Container(
+                                  height: 4,
+                                  color: Colors.transparent,
+                                )
+                              : Container(
+                                  width: double.infinity,
+                                  height: barHeight,
+                                  color: color,
+                                ),
+                        ),
+                      ),
                     ),
+                  ),
+                );
+              }).toList(),
             ),
           ),
         ],
@@ -364,15 +421,9 @@ class _OverviewCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          Text(
-            label,
-            style: TextStyle(fontSize: 12.5, color: AppTheme.textDark),
-          ),
+          Text(label, style: TextStyle(fontSize: 12.5, color: AppTheme.textDark)),
           const Spacer(),
-          Text(
-            '$value',
-            style: TextStyle(fontSize: 12.5, color: AppTheme.textDark),
-          ),
+          Text('$value', style: TextStyle(fontSize: 12.5, color: AppTheme.textDark)),
         ],
       ),
     );

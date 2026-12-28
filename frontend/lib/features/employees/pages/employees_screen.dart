@@ -38,6 +38,9 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
   bool _showSidebar = true;
   bool _showArchived = false;
 
+  List<EmployeeModel> _allActiveEmployees = [];
+  List<EmployeeModel> _archivedEmployees = [];
+  bool _archivedLoaded = false;
   List<EmployeeModel> _employees = [];
   List<DepartmentModel> _departments = [];
   List<EmployeeSkillModel> _skillsInventory = [];
@@ -54,29 +57,83 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
     super.dispose();
   }
 
+  void _applyFilters() {
+    final q = _searchCtrl.text.trim().toLowerCase();
+    final source = _showArchived
+        ? _archivedEmployees
+        : (_allActiveEmployees.isNotEmpty ? _allActiveEmployees : _employees);
+
+    final selectedDeptName = _selectedDepartmentId == null
+        ? null
+        : _departments
+              .where((d) => d.id == _selectedDepartmentId)
+              .map((d) => d.name.trim().toLowerCase())
+              .firstOrNull;
+
+    final filtered = source.where((e) {
+      if (_selectedDepartmentId != null) {
+        final matchesId = e.departmentId == _selectedDepartmentId;
+        final matchesName =
+            selectedDeptName != null &&
+            (e.departmentName?.trim().toLowerCase() == selectedDeptName);
+        if (!matchesId && !matchesName) return false;
+      }
+      if (_selectedCompany != null &&
+          _selectedCompany != 'All' &&
+          e.companyName != _selectedCompany) {
+        return false;
+      }
+      if (q.isEmpty) return true;
+      return e.name.toLowerCase().contains(q) ||
+          (e.jobTitle?.toLowerCase().contains(q) ?? false) ||
+          (e.workEmail?.toLowerCase().contains(q) ?? false) ||
+          (e.departmentName?.toLowerCase().contains(q) ?? false);
+    }).toList();
+
+    setState(() {
+      _employees = filtered;
+      _currentPage = 0;
+    });
+  }
+  Future<void> _loadArchivedOnce() async {
+    setState(() => _loading = true);
+    try {
+      final list = await _service.listEmployees(archived: true);
+      if (!mounted) return;
+      _archivedEmployees = list;
+      _archivedLoaded = true;
+      _applyFilters();
+    } catch (err) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not load archived employees: $err')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   Future<void> _loadAll() async {
     setState(() => _loading = true);
     try {
       final results = await Future.wait([
-        _service.listEmployees(
-          departmentId: _selectedDepartmentId,
-          company: _selectedCompany,
-          query: _searchCtrl.text,
-          archived: _showArchived,
-        ),
+        _service.listEmployees(archived: _showArchived),
         _service.listDepartments(),
         _service.listSkillsInventory(),
       ]);
       if (!mounted) return;
-      setState(() {
-        _employees = results[0] as List<EmployeeModel>;
-        _departments = results[1] as List<DepartmentModel>;
-        if (_selectedDepartmentId == null && _searchCtrl.text.trim().isEmpty) {
-          _totalEmployees = _employees.length;
-        }
-        _skillsInventory = results[2] as List<EmployeeSkillModel>;
-        _currentPage = 0;
-      });
+      final empList = results[0] as List<EmployeeModel>;
+      if (_showArchived) {
+        _archivedEmployees = empList;
+        _archivedLoaded = true;
+      } else {
+        _allActiveEmployees = empList;
+        _totalEmployees = _allActiveEmployees.length;
+      }
+      _departments = results[1] as List<DepartmentModel>;
+      _skillsInventory = results[2] as List<EmployeeSkillModel>;
+      _applyFilters();
     } catch (err) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -90,7 +147,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
 
   List<String> get _companies {
     final set = <String>{'All'};
-    for (final e in _employees) {
+    for (final e in (_showArchived ? _archivedEmployees : _allActiveEmployees)) {
       if (e.companyName.isNotEmpty) set.add(e.companyName);
     }
     return set.toList();
@@ -128,19 +185,23 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
     if (res == null) return;
     final removedId = res['removedId'] as int?;
     final saved = res['saved'] as EmployeeModel?;
-    setState(() {
-      if (removedId != null) {
-        _employees.removeWhere((e) => e.id == removedId);
-        if (_totalEmployees > 0) _totalEmployees--;
-      } else if (saved != null) {
-        final idx = _employees.indexWhere((e) => e.id == saved.id);
-        if (idx != -1) {
-          _employees[idx] = saved;
-        } else {
-          _employees.insert(0, saved);
-        }
+    if (removedId != null) {
+      _allActiveEmployees.removeWhere((e) => e.id == removedId);
+      _archivedEmployees.removeWhere((e) => e.id == removedId);
+      _totalEmployees = _allActiveEmployees.length;
+    } else if (saved != null) {
+      final target = saved.active ? _allActiveEmployees : _archivedEmployees;
+      final other = saved.active ? _archivedEmployees : _allActiveEmployees;
+      other.removeWhere((e) => e.id == saved.id);
+      final idx = target.indexWhere((e) => e.id == saved.id);
+      if (idx != -1) {
+        target[idx] = saved;
+      } else {
+        target.insert(0, saved);
       }
-    });
+      _totalEmployees = _allActiveEmployees.length;
+    }
+    _applyFilters();
   }
 
   @override
@@ -283,7 +344,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                   height: 36,
                   child: TextField(
                     controller: _searchCtrl,
-                    onSubmitted: (_) => _loadAll(),
+                    onSubmitted: (_) => _applyFilters(),
                     decoration: InputDecoration(
                       hintText: 'Search...',
                       prefixIcon: const Icon(Icons.search, size: 18),
@@ -310,7 +371,11 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                 selected: _showArchived,
                 onSelected: (v) {
                   setState(() => _showArchived = v);
-                  _loadAll();
+                  if (v && !_archivedLoaded) {
+                    _loadArchivedOnce();
+                  } else {
+                    _applyFilters();
+                  }
                 },
                 selectedColor: AppTheme.primaryBlueLight,
                 checkmarkColor: AppTheme.primaryBlue,
@@ -379,8 +444,8 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                           label: c,
                           selected: _selectedCompany == c,
                           onTap: () {
-                            setState(() => _selectedCompany = c);
-                            _loadAll();
+                            _selectedCompany = c;
+                            _applyFilters();
                           },
                         ),
                       ),
@@ -399,8 +464,8 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                         count: _totalEmployees,
                         selected: _selectedDepartmentId == null,
                         onTap: () {
-                          setState(() => _selectedDepartmentId = null);
-                          _loadAll();
+                          _selectedDepartmentId = null;
+                          _applyFilters();
                         },
                       ),
                       ..._departments.map(
@@ -409,8 +474,8 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                           count: d.employeeCount,
                           selected: _selectedDepartmentId == d.id,
                           onTap: () {
-                            setState(() => _selectedDepartmentId = d.id);
-                            _loadAll();
+                            _selectedDepartmentId = d.id;
+                            _applyFilters();
                           },
                         ),
                       ),

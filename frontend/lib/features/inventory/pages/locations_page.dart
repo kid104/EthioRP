@@ -9,10 +9,10 @@ class LocationsPage extends StatefulWidget {
   const LocationsPage({super.key, this.resetToken = 0});
 
   @override
-  State<LocationsPage> createState() => _LocationsPageState();
+  LocationsPageState createState() => LocationsPageState();
 }
 
-class _LocationsPageState extends State<LocationsPage> {
+class LocationsPageState extends State<LocationsPage> {
   final _ds = InventoryPhase2aDatasource();
   List<StockLocationModel> _locations = [];
   List<WarehouseModel> _warehouses = [];
@@ -65,6 +65,8 @@ class _LocationsPageState extends State<LocationsPage> {
     _compCtrl.dispose();
     super.dispose();
   }
+
+  Future<void> reload() => _load();
 
   Future<void> _load() async {
     setState(() => _loading = true);
@@ -223,12 +225,7 @@ class _LocationsPageState extends State<LocationsPage> {
                 selectedColor: AppTheme.primaryBlueLight,
                 checkmarkColor: AppTheme.primaryBlue,
               ),
-              const SizedBox(width: 8),
-              IconButton(
-                tooltip: 'Reload',
-                icon: Icon(Icons.refresh_rounded, color: AppTheme.textDark),
-                onPressed: _load,
-              ),
+
             ],
           ),
         ),

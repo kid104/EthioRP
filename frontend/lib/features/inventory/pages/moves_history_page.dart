@@ -8,10 +8,10 @@ class MovesHistoryPage extends StatefulWidget {
   const MovesHistoryPage({super.key});
 
   @override
-  State<MovesHistoryPage> createState() => _MovesHistoryPageState();
+  MovesHistoryPageState createState() => MovesHistoryPageState();
 }
 
-class _MovesHistoryPageState extends State<MovesHistoryPage> {
+class MovesHistoryPageState extends State<MovesHistoryPage> {
   final _ds = InventoryPhase2bDatasource();
   List<StockMoveLineModel> _lines = [];
   bool _loading = true;
@@ -21,6 +21,8 @@ class _MovesHistoryPageState extends State<MovesHistoryPage> {
     super.initState();
     _load();
   }
+
+  Future<void> reload() => _load();
 
   Future<void> _load() async {
     setState(() => _loading = true);
@@ -44,8 +46,7 @@ class _MovesHistoryPageState extends State<MovesHistoryPage> {
           child: Row(
             children: [
               Text('Moves History', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.textDark)),
-              const Spacer(),
-              IconButton(tooltip: 'Reload', icon: Icon(Icons.refresh_rounded, color: AppTheme.textDark), onPressed: _load),
+
             ],
           ),
         ),

@@ -10,10 +10,10 @@ class OperationTypesPage extends StatefulWidget {
   const OperationTypesPage({super.key});
 
   @override
-  State<OperationTypesPage> createState() => _OperationTypesPageState();
+  OperationTypesPageState createState() => OperationTypesPageState();
 }
 
-class _OperationTypesPageState extends State<OperationTypesPage> {
+class OperationTypesPageState extends State<OperationTypesPage> {
   final _ds = InventoryPhase2bDatasource();
   final _p2a = InventoryPhase2aDatasource();
   List<OperationTypeModel> _types = [];
@@ -26,6 +26,8 @@ class _OperationTypesPageState extends State<OperationTypesPage> {
     super.initState();
     _load();
   }
+
+  Future<void> reload() => _load();
 
   Future<void> _load() async {
     setState(() => _loading = true);
@@ -183,8 +185,7 @@ class _OperationTypesPageState extends State<OperationTypesPage> {
               ElevatedButton(onPressed: () => _openEditor(), style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryBlue, foregroundColor: AppTheme.textOnPrimary), child: const Text('New')),
               const SizedBox(width: 12),
               Text('Operation Types', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.textDark)),
-              const Spacer(),
-              IconButton(tooltip: 'Reload', icon: Icon(Icons.refresh_rounded, color: AppTheme.textDark), onPressed: _load),
+
             ],
           ),
         ),

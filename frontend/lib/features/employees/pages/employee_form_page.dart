@@ -1,3 +1,4 @@
+import '../../../core/state/app_stores.dart';
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -148,28 +149,26 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
       return;
     }
 
-    // Load all previously registered skills to populate Type & Skill dropdowns
-    List<EmployeeSkillModel> catalog = [];
-    try {
-      catalog = await widget.service.listSkillsInventory();
-    } catch (_) {
-      catalog = List.of(_skills);
-    }
-
-    // Group unique skill names by skill type
-    final Map<String, Set<String>> skillsByType = {};
-    for (final s in [...catalog, ..._skills]) {
-      final t = s.skillType.trim();
-      final n = s.skillName.trim();
-      if (t.isEmpty) continue;
-      final bucket = skillsByType.putIfAbsent(t, () => <String>{});
-      if (n.isNotEmpty) bucket.add(n);
-    }
-
-    final registeredTypes = skillsByType.keys.toList()..sort();
     const otherOption = 'Other';
+    final Map<String, Set<String>> skillsByType = {};
 
-    String selectedType = registeredTypes.isNotEmpty ? registeredTypes.first : otherOption;
+    void mergeCatalog(Iterable<EmployeeSkillModel> items) {
+      for (final s in items) {
+        final t = s.skillType.trim();
+        final n = s.skillName.trim();
+        if (t.isEmpty) continue;
+        final bucket = skillsByType.putIfAbsent(t, () => <String>{});
+        if (n.isNotEmpty) bucket.add(n);
+      }
+    }
+
+    // Seed immediately from skills already loaded on this employee
+    mergeCatalog(_skills);
+    var registeredTypes = skillsByType.keys.toList()..sort();
+
+    String selectedType = registeredTypes.isNotEmpty
+        ? registeredTypes.first
+        : otherOption;
     List<String> skillsForSelectedType() {
       if (selectedType == otherOption) return const [];
       final list = skillsByType[selectedType]?.toList() ?? <String>[];
@@ -178,137 +177,219 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
     }
 
     var availableSkills = skillsForSelectedType();
-    String selectedSkill = availableSkills.isNotEmpty ? availableSkills.first : otherOption;
+    String selectedSkill = availableSkills.isNotEmpty
+        ? availableSkills.first
+        : otherOption;
 
     final customTypeCtrl = TextEditingController();
     final customNameCtrl = TextEditingController();
     final levelCtrl = TextEditingController(text: 'Intermediate');
     double progress = 60;
+    bool loadingCatalog = true;
+    bool fetchStarted = false;
+    bool dialogOpen = true;
 
-    if (!mounted) return;
     final added = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDlg) => AlertDialog(
-          title: const Text('Add Skill'),
-          content: SizedBox(
-            width: 380,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  DropdownButtonFormField<String>(
-                    value: selectedType,
-                    decoration: const InputDecoration(labelText: 'Skill Type'),
-                    items: [
-                      ...registeredTypes.map(
-                        (t) => DropdownMenuItem<String>(value: t, child: Text(t)),
-                      ),
-                      const DropdownMenuItem<String>(
-                        value: otherOption,
-                        child: Text('Other (Add new type)'),
-                      ),
-                    ],
-                    onChanged: (val) {
-                      if (val == null) return;
-                      setDlg(() {
-                        selectedType = val;
-                        availableSkills = skillsForSelectedType();
-                        selectedSkill = availableSkills.isNotEmpty
-                            ? availableSkills.first
-                            : otherOption;
-                      });
-                    },
+        builder: (ctx, setDlg) {
+          // Kick off background fetch once the dialog is already visible
+          if (!fetchStarted) {
+            fetchStarted = true;
+            widget.service
+                .listSkillsInventory()
+                .then((catalog) {
+                  if (!dialogOpen || !ctx.mounted) return;
+                  setDlg(() {
+                    final prevType = selectedType;
+                    final prevSkill = selectedSkill;
+                    mergeCatalog(catalog);
+                    registeredTypes = skillsByType.keys.toList()..sort();
+
+                    // Preserve user's choice if they already changed it
+                    if (prevType == otherOption &&
+                        customTypeCtrl.text.trim().isNotEmpty) {
+                      selectedType = otherOption;
+                    } else if (registeredTypes.contains(prevType)) {
+                      selectedType = prevType;
+                    } else if (registeredTypes.isNotEmpty) {
+                      selectedType = registeredTypes.first;
+                    } else {
+                      selectedType = otherOption;
+                    }
+
+                    availableSkills = skillsForSelectedType();
+                    if (prevSkill == otherOption &&
+                        customNameCtrl.text.trim().isNotEmpty) {
+                      selectedSkill = otherOption;
+                    } else if (availableSkills.contains(prevSkill)) {
+                      selectedSkill = prevSkill;
+                    } else if (availableSkills.isNotEmpty) {
+                      selectedSkill = availableSkills.first;
+                    } else {
+                      selectedSkill = otherOption;
+                    }
+                    loadingCatalog = false;
+                  });
+                })
+                .catchError((_) {
+                  if (!dialogOpen || !ctx.mounted) return;
+                  setDlg(() => loadingCatalog = false);
+                });
+          }
+
+          return AlertDialog(
+            title: Row(
+              children: [
+                const Text('Add Skill'),
+                if (loadingCatalog) ...[
+                  const SizedBox(width: 10),
+                  const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   ),
-                  if (selectedType == otherOption) ...[
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: customTypeCtrl,
+                ],
+              ],
+            ),
+            content: SizedBox(
+              width: 380,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    DropdownButtonFormField<String>(
+                      key: ValueKey(
+                        'type_dd_${registeredTypes.length}_$selectedType',
+                      ),
+                      value: selectedType,
                       decoration: const InputDecoration(
-                        labelText: 'New Skill Type',
-                        hintText: 'e.g. Technical, Language, Management',
+                        labelText: 'Skill Type',
                       ),
+                      items: [
+                        ...registeredTypes.map(
+                          (t) => DropdownMenuItem<String>(
+                            value: t,
+                            child: Text(t),
+                          ),
+                        ),
+                        const DropdownMenuItem<String>(
+                          value: otherOption,
+                          child: Text('Other (Add new type)'),
+                        ),
+                      ],
+                      onChanged: (val) {
+                        if (val == null) return;
+                        setDlg(() {
+                          selectedType = val;
+                          availableSkills = skillsForSelectedType();
+                          selectedSkill = availableSkills.isNotEmpty
+                              ? availableSkills.first
+                              : otherOption;
+                        });
+                      },
                     ),
-                  ],
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    key: ValueKey('skill_dd_$selectedType'),
-                    value: selectedSkill,
-                    decoration: const InputDecoration(labelText: 'Skill Name'),
-                    items: [
-                      ...availableSkills.map(
-                        (n) => DropdownMenuItem<String>(value: n, child: Text(n)),
-                      ),
-                      const DropdownMenuItem<String>(
-                        value: otherOption,
-                        child: Text('Other (Add new skill)'),
-                      ),
-                    ],
-                    onChanged: (val) {
-                      if (val == null) return;
-                      setDlg(() => selectedSkill = val);
-                    },
-                  ),
-                  if (selectedSkill == otherOption) ...[
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: customNameCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'New Skill Name',
-                        hintText: 'e.g. Flutter, Accounting, Amharic',
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: levelCtrl,
-                    decoration: const InputDecoration(labelText: 'Level'),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Text('Proficiency: ${progress.round()}%'),
-                      Expanded(
-                        child: Slider(
-                          value: progress,
-                          min: 0,
-                          max: 100,
-                          divisions: 20,
-                          onChanged: (v) => setDlg(() => progress = v),
+                    if (selectedType == otherOption) ...[
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: customTypeCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'New Skill Type',
+                          hintText: 'e.g. Technical, Language, Management',
                         ),
                       ),
                     ],
-                  ),
-                ],
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      key: ValueKey(
+                        'skill_dd_${selectedType}_${availableSkills.length}_$selectedSkill',
+                      ),
+                      value: selectedSkill,
+                      decoration: const InputDecoration(
+                        labelText: 'Skill Name',
+                      ),
+                      items: [
+                        ...availableSkills.map(
+                          (n) => DropdownMenuItem<String>(
+                            value: n,
+                            child: Text(n),
+                          ),
+                        ),
+                        const DropdownMenuItem<String>(
+                          value: otherOption,
+                          child: Text('Other (Add new skill)'),
+                        ),
+                      ],
+                      onChanged: (val) {
+                        if (val == null) return;
+                        setDlg(() => selectedSkill = val);
+                      },
+                    ),
+                    if (selectedSkill == otherOption) ...[
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: customNameCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'New Skill Name',
+                          hintText: 'e.g. Flutter, Accounting, Amharic',
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: levelCtrl,
+                      decoration: const InputDecoration(labelText: 'Level'),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Text('Proficiency: ${progress.round()}%'),
+                        Expanded(
+                          child: Slider(
+                            value: progress,
+                            min: 0,
+                            max: 100,
+                            divisions: 20,
+                            onChanged: (v) => setDlg(() => progress = v),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                final typeVal = selectedType == otherOption
-                    ? customTypeCtrl.text.trim()
-                    : selectedType;
-                final nameVal = selectedSkill == otherOption
-                    ? customNameCtrl.text.trim()
-                    : selectedSkill;
-                if (typeVal.isEmpty || nameVal.isEmpty) {
-                  AppToast.info(ctx, 'Please enter both skill type and skill name.');
-                  return;
-                }
-                Navigator.pop(ctx, true);
-              },
-              child: const Text('Add'),
-            ),
-          ],
-        ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  final typeVal = selectedType == otherOption
+                      ? customTypeCtrl.text.trim()
+                      : selectedType;
+                  final nameVal = selectedSkill == otherOption
+                      ? customNameCtrl.text.trim()
+                      : selectedSkill;
+                  if (typeVal.isEmpty || nameVal.isEmpty) {
+                    AppToast.info(
+                      ctx,
+                      'Please enter both skill type and skill name.',
+                    );
+                    return;
+                  }
+                  Navigator.pop(ctx, true);
+                },
+                child: const Text('Add'),
+              ),
+            ],
+          );
+        },
       ),
     );
+    dialogOpen = false;
 
     final finalType = selectedType == otherOption
         ? customTypeCtrl.text.trim()
@@ -334,6 +415,7 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
       );
       if (mounted) {
         setState(() => _skills.add(created));
+        AppStores.markDirty(const [DataTopic.employeesSkills]);
         AppToast.success(context, 'Added "$finalName" ($finalType).');
       }
     }
@@ -681,6 +763,7 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
                               ? null
                               : () async {
                                   await widget.service.deleteSkill(s.id!);
+                                  AppStores.markDirty(const [DataTopic.employeesSkills]);
                                   if (mounted) setState(() => _skills.removeAt(i));
                                 },
                         ),

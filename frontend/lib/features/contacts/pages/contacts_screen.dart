@@ -1,3 +1,4 @@
+import '../../../core/state/app_stores.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/module_top_bar.dart';
@@ -40,6 +41,9 @@ class _ContactsScreenState extends State<ContactsScreen> {
   bool _isLoading = true;
   String _filterType = 'all';
   String? _error;
+  List<ContactModel> _allActiveContacts = [];
+  List<ContactModel> _archivedContacts = [];
+  bool _archivedLoaded = false;
   List<ContactModel> _contacts = [];
   ContactModel? _editingContact;
   bool _showForm = false;
@@ -58,21 +62,51 @@ class _ContactsScreenState extends State<ContactsScreen> {
     super.dispose();
   }
 
-  Future<void> _loadContacts() async {
+  void _applyFilters() {
+    final q = _searchController.text.trim().toLowerCase();
+    final source = _filterType == 'archived' ? _archivedContacts : _allActiveContacts;
+
+    final filtered = source.where((c) {
+      final matchesType = switch (_filterType) {
+        'customer' => c.isCustomer,
+        'supplier' => c.isSupplier,
+        'company' => c.contactType.toUpperCase() == 'COMPANY',
+        'person' => c.contactType.toUpperCase() == 'PERSON',
+        'archived' => true,
+        _ => true,
+      };
+      if (!matchesType) return false;
+
+      if (q.isEmpty) return true;
+      return c.name.toLowerCase().contains(q) ||
+          (c.email?.toLowerCase().contains(q) ?? false) ||
+          (c.phone?.toLowerCase().contains(q) ?? false) ||
+          (c.mobile?.toLowerCase().contains(q) ?? false);
+    }).toList();
+
+    setState(() {
+      _contacts = filtered;
+      _currentPage = 0;
+    });
+  }
+
+  Future<void> _loadContacts({bool archivedOnly = false}) async {
     setState(() {
       _isLoading = true;
       _error = null;
     });
     try {
-      final data = await _datasource.getContacts(
-        query: _searchController.text.trim(),
-        type: _filterType,
-      );
-      if (!mounted) return;
-      setState(() {
-        _contacts = data;
-        _currentPage = 0;
-      });
+      if (archivedOnly || _filterType == 'archived') {
+        final data = await _datasource.getContacts(type: 'archived');
+        if (!mounted) return;
+        _archivedContacts = data;
+        _archivedLoaded = true;
+      } else {
+        final data = await _datasource.getContacts(type: 'all');
+        if (!mounted) return;
+        _allActiveContacts = data;
+      }
+      _applyFilters();
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
@@ -85,6 +119,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
     if (contact.id == null) return;
     try {
       await _datasource.unarchiveContact(contact.id!);
+      AppStores.markDirty(const [DataTopic.contacts, DataTopic.purchaseVendors]);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -155,19 +190,27 @@ class _ContactsScreenState extends State<ContactsScreen> {
   void _closeForm({bool reload = false, ContactModel? saved, int? removedId}) {
     setState(() {
       if (removedId != null) {
-        _contacts.removeWhere((c) => c.id == removedId);
+        _allActiveContacts.removeWhere((c) => c.id == removedId);
+        _archivedContacts.removeWhere((c) => c.id == removedId);
       } else if (saved != null) {
-        final idx = _contacts.indexWhere((c) => c.id == saved.id);
+        final target = saved.active ? _allActiveContacts : _archivedContacts;
+        final other = saved.active ? _archivedContacts : _allActiveContacts;
+        other.removeWhere((c) => c.id == saved.id);
+        final idx = target.indexWhere((c) => c.id == saved.id);
         if (idx != -1) {
-          _contacts[idx] = saved;
+          target[idx] = saved;
         } else {
-          _contacts.insert(0, saved);
+          target.insert(0, saved);
         }
       }
       _editingContact = null;
       _showForm = false;
     });
-    if (reload) _loadContacts();
+    if (reload) {
+      _loadContacts();
+    } else {
+      _applyFilters();
+    }
   }
 
   Widget _buildActiveCategoryPage() {
@@ -337,7 +380,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                 height: 38,
                 child: TextField(
                   controller: _searchController,
-                  onSubmitted: (_) => _loadContacts(),
+                  onSubmitted: (_) => _applyFilters(),
                   decoration: InputDecoration(
                     hintText: 'Search...',
                     hintStyle: TextStyle(
@@ -348,7 +391,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                             icon: const Icon(Icons.close_rounded, size: 16),
                             onPressed: () {
                               _searchController.clear();
-                              _loadContacts();
+                              _applyFilters();
                             },
                           )
                         : null,
@@ -502,7 +545,11 @@ class _ContactsScreenState extends State<ContactsScreen> {
       selected: selected,
       onSelected: (_) {
         setState(() => _filterType = value);
-        _loadContacts();
+        if (value == 'archived' && !_archivedLoaded) {
+          _loadContacts(archivedOnly: true);
+        } else {
+          _applyFilters();
+        }
       },
       selectedColor: isArchived
           ? AppTheme.danger.withValues(alpha: 0.12)

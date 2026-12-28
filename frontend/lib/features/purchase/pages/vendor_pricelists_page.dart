@@ -19,10 +19,10 @@ class VendorPricelistsPage extends StatefulWidget {
   });
 
   @override
-  State<VendorPricelistsPage> createState() => _VendorPricelistsPageState();
+  VendorPricelistsPageState createState() => VendorPricelistsPageState();
 }
 
-class _VendorPricelistsPageState extends State<VendorPricelistsPage> {
+class VendorPricelistsPageState extends State<VendorPricelistsPage> {
   List<VendorPricelistModel> _rows = [];
   bool _loading = true;
 
@@ -31,6 +31,8 @@ class _VendorPricelistsPageState extends State<VendorPricelistsPage> {
     super.initState();
     _load();
   }
+
+  Future<void> reload() => _load();
 
   Future<void> _load() async {
     setState(() => _loading = true);
@@ -145,8 +147,7 @@ class _VendorPricelistsPageState extends State<VendorPricelistsPage> {
               ),
               const SizedBox(width: 12),
               Text('Vendor Pricelists', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppTheme.textDark)),
-              const Spacer(),
-              IconButton(onPressed: _load, icon: Icon(Icons.refresh_rounded, color: AppTheme.textDark)),
+
             ],
           ),
         ),
