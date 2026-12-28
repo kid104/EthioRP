@@ -51,7 +51,7 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 3000),
+      duration: const Duration(milliseconds: 4000),
     );
 
     widget.scrollController?.addListener(_checkVisibility);
@@ -79,6 +79,7 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
     // Trigger once the top of the section enters the lower 85% of the screen
     if (position.dy < viewportHeight * 0.5) {
       _hasAnimated = true;
+      widget.scrollController?.removeListener(_checkVisibility);
       _controller.forward();
     }
   }
@@ -153,6 +154,7 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
                             child: Image.asset(
                               'assets/images/${item.$1}',
                               fit: BoxFit.cover,
+                                cacheWidth: 640,
                               alignment: Alignment.center,
                               errorBuilder: (_, __, ___) => Center(
                                 child: Text(

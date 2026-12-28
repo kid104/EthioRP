@@ -14,6 +14,7 @@ import 'categories/country_groups_page.dart';
 import 'categories/industries_roles_page.dart';
 import 'categories/regions_states_page.dart';
 import 'contact_form_screen.dart';
+import '../../../shared/widgets/reload_icon_button.dart';
 
 class ContactsScreen extends StatefulWidget {
   final VoidCallback? onBackToApps;
@@ -195,15 +196,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
           activeTabIndex: _activeTab,
           onAppsPressed: widget.onBackToApps,
           trailingActions: [
-            IconButton(
-              tooltip: 'Reload',
-              onPressed: _loadContacts,
-              icon: const Icon(
-                Icons.refresh_rounded,
-                size: 20,
-                color: AppTheme.textOnPrimary,
-              ),
-            ),
+            ReloadIconButton(onReload: _loadContacts),
             const SizedBox(width: 4),
             ...?widget.trailingActions,
           ],

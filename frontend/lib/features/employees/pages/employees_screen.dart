@@ -9,6 +9,7 @@ import '../widgets/employee_kanban_card.dart';
 import 'departments_page.dart';
 import 'employee_form_page.dart';
 import 'skills_inventory_page.dart';
+import '../../../shared/widgets/reload_icon_button.dart';
 
 class EmployeesScreen extends StatefulWidget {
   final VoidCallback? onMenuPressed;
@@ -33,6 +34,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
   bool _loading = true;
   String? _selectedCompany = 'All';
   int? _selectedDepartmentId;
+  int _totalEmployees = 0;
   bool _showSidebar = true;
   bool _showArchived = false;
 
@@ -69,6 +71,9 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
       setState(() {
         _employees = results[0] as List<EmployeeModel>;
         _departments = results[1] as List<DepartmentModel>;
+        if (_selectedDepartmentId == null && _searchCtrl.text.trim().isEmpty) {
+          _totalEmployees = _employees.length;
+        }
         _skillsInventory = results[2] as List<EmployeeSkillModel>;
         _currentPage = 0;
       });
@@ -126,6 +131,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
     setState(() {
       if (removedId != null) {
         _employees.removeWhere((e) => e.id == removedId);
+        if (_totalEmployees > 0) _totalEmployees--;
       } else if (saved != null) {
         final idx = _employees.indexWhere((e) => e.id == saved.id);
         if (idx != -1) {
@@ -148,15 +154,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           activeTabIndex: _activeTab,
           onAppsPressed: widget.onMenuPressed,
           trailingActions: [
-            IconButton(
-              tooltip: 'Reload',
-              onPressed: _loadAll,
-              icon: const Icon(
-                Icons.refresh_rounded,
-                size: 20,
-                color: AppTheme.textOnPrimary,
-              ),
-            ),
+            ReloadIconButton(onReload: _loadAll),
             const SizedBox(width: 4),
             ...?widget.trailingActions,
           ],
@@ -398,7 +396,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                       const SizedBox(height: 6),
                       _filterTile(
                         label: 'All',
-                        count: _employees.length,
+                        count: _totalEmployees,
                         selected: _selectedDepartmentId == null,
                         onTap: () {
                           setState(() => _selectedDepartmentId = null);

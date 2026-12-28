@@ -16,6 +16,7 @@ import 'product_form_page.dart';
 import 'replenishment_page.dart';
 import 'transfers_page.dart';
 import 'warehouses_page.dart';
+import '../../../shared/widgets/reload_icon_button.dart';
 
 class InventoryScreen extends StatefulWidget {
   final VoidCallback? onMenuPressed;
@@ -34,6 +35,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
   // 0=Overview, 1=Transfers, 2=Products, 3=Physical Inventory,
   // 4=Replenishment, 5=Moves History, 6=Warehouses, 7=Locations, 8=Operation Types
   int _activeTab = 2;
+  final Set<int> _visitedTabs = {2};
+  int _warehousesResetToken = 0;
+  int _locationsResetToken = 0;
   int? _selectedOperationTypeId;
   int _viewMode = 0; // 0 = Kanban, 1 = List
   int _currentPage = 0;
@@ -155,44 +159,46 @@ class _InventoryScreenState extends State<InventoryScreen> {
           activeTabIndex: _activeTab,
           onAppsPressed: widget.onMenuPressed,
           trailingActions: [
-            IconButton(
-              tooltip: 'Reload',
-              onPressed: _loadProducts,
-              icon: const Icon(
-                Icons.refresh_rounded,
-                size: 20,
-                color: AppTheme.textOnPrimary,
-              ),
-            ),
+            ReloadIconButton(onReload: _loadProducts),
             const SizedBox(width: 4),
             ...?widget.trailingActions,
           ],
           onTabSelected: (index) => setState(() {
             _activeTab = index;
+            _visitedTabs.add(index);
+            if (index == 6) _warehousesResetToken++;
+            if (index == 7) _locationsResetToken++;
             if (index != 1) _selectedOperationTypeId = null;
           }),
         ),
         Expanded(
-          child: switch (_activeTab) {
-            0 => InventoryOverviewPage(
-                onOpenOperationType: (opId) => setState(() {
-                  _selectedOperationTypeId = opId;
-                  _activeTab = 1;
-                }),
-              ),
-            1 => TransfersPage(
-                key: ValueKey('transfers_${_selectedOperationTypeId ?? "all"}'),
-                initialOperationTypeId: _selectedOperationTypeId,
-              ),
-            2 => _buildProductsView(),
-            3 => const PhysicalInventoryPage(),
-            4 => const ReplenishmentPage(),
-            5 => const MovesHistoryPage(),
-            6 => const WarehousesPage(),
-            7 => const LocationsPage(),
-            8 => const OperationTypesPage(),
-            _ => _buildProductsView(),
-          },
+          child: IndexedStack(
+            index: _activeTab.clamp(0, 8),
+            children: [
+              _visitedTabs.contains(0)
+                  ? InventoryOverviewPage(
+                      onOpenOperationType: (opId) => setState(() {
+                        _selectedOperationTypeId = opId;
+                        _activeTab = 1;
+                        _visitedTabs.add(1);
+                      }),
+                    )
+                  : const SizedBox.shrink(),
+              _visitedTabs.contains(1)
+                  ? TransfersPage(
+                      key: ValueKey('transfers_${_selectedOperationTypeId ?? "all"}'),
+                      initialOperationTypeId: _selectedOperationTypeId,
+                    )
+                  : const SizedBox.shrink(),
+              _visitedTabs.contains(2) ? _buildProductsView() : const SizedBox.shrink(),
+              _visitedTabs.contains(3) ? const PhysicalInventoryPage() : const SizedBox.shrink(),
+              _visitedTabs.contains(4) ? const ReplenishmentPage() : const SizedBox.shrink(),
+              _visitedTabs.contains(5) ? const MovesHistoryPage() : const SizedBox.shrink(),
+              _visitedTabs.contains(6) ? WarehousesPage(resetToken: _warehousesResetToken) : const SizedBox.shrink(),
+              _visitedTabs.contains(7) ? LocationsPage(resetToken: _locationsResetToken) : const SizedBox.shrink(),
+              _visitedTabs.contains(8) ? const OperationTypesPage() : const SizedBox.shrink(),
+            ],
+          ),
         ),
       ],
     );

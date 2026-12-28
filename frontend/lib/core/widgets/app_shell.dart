@@ -6,6 +6,7 @@ import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/contacts/pages/contacts_screen.dart';
 import '../../features/employees/pages/employees_screen.dart';
 import '../../features/inventory/pages/inventory_screen.dart';
+import '../../features/purchase/pages/purchase_screen.dart';
 import '../../features/landing/landing_page.dart';
 import '../../features/apps/models/app_module_model.dart';
 import '../../features/apps/pages/apps_screen.dart';
@@ -24,6 +25,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0; // 0 = Dashboard, 1 = Apps, 2 = Contacts
+  final Set<int> _visitedIndices = {0};
   bool _isCollapsed = false;
   late List<AppModuleModel> _modules;
 
@@ -238,7 +240,8 @@ class _AppShellState extends State<AppShell> {
               children: [
                 if (_selectedIndex != 2 &&
                     _selectedIndex != 3 &&
-                    _selectedIndex != 4)
+                    _selectedIndex != 4 &&
+                    _selectedIndex != 5)
                   _simpleTopBar(),
                 Expanded(child: _buildActivePage()),
               ],
@@ -269,6 +272,7 @@ class _AppShellState extends State<AppShell> {
                 activeModules: _modules.where((m) => m.isInstalled).toList(),
                 onItemSelected: (i) => setState(() {
                   _selectedIndex = i;
+                  _visitedIndices.add(i);
                   _isCollapsed = true;
                 }),
                 onToggleCollapse: () => setState(() => _isCollapsed = true),
@@ -281,40 +285,52 @@ class _AppShellState extends State<AppShell> {
   }
 
   Widget _buildActivePage() {
-    switch (_selectedIndex) {
-      case 0:
-        return const Padding(
-          padding: EdgeInsets.all(24),
-          child: DashboardScreen(),
-        );
-      case 1:
-        return AppsScreen(
-          modules: _modules,
-          onToggleModule: _toggleModule,
-          onOpenModule: (index) => setState(() => _selectedIndex = index),
-        );
-      case 2:
-        return ContactsScreen(
-          onBackToApps: () => setState(() => _isCollapsed = !_isCollapsed),
-          trailingActions: [
-            _profileMenu(onDarkBar: true),
-          ],
-        );
-      case 4:
-        return InventoryScreen(
-          onMenuPressed: () => setState(() => _isCollapsed = !_isCollapsed),
-          trailingActions: [_profileMenu(onDarkBar: true)],
-        );
-      case 3:
-        return EmployeesScreen(
-          onMenuPressed: () => setState(() => _isCollapsed = !_isCollapsed),
-          trailingActions: [
-            _profileMenu(onDarkBar: true),
-          ],
-        );
-      default:
-        return const DashboardScreen();
-    }
+    final safeIndex = (_selectedIndex >= 0 && _selectedIndex <= 5) ? _selectedIndex : 0;
+    return IndexedStack(
+      index: safeIndex,
+      children: [
+        _visitedIndices.contains(0)
+            ? const Padding(
+                padding: EdgeInsets.all(24),
+                child: DashboardScreen(),
+              )
+            : const SizedBox.shrink(),
+        _visitedIndices.contains(1)
+            ? AppsScreen(
+                modules: _modules,
+                onToggleModule: _toggleModule,
+                onOpenModule: (index) => setState(() {
+                  _selectedIndex = index;
+                  _visitedIndices.add(index);
+                }),
+              )
+            : const SizedBox.shrink(),
+        _visitedIndices.contains(2)
+            ? ContactsScreen(
+                onBackToApps: () => setState(() => _isCollapsed = !_isCollapsed),
+                trailingActions: [_profileMenu(onDarkBar: true)],
+              )
+            : const SizedBox.shrink(),
+        _visitedIndices.contains(3)
+            ? EmployeesScreen(
+                onMenuPressed: () => setState(() => _isCollapsed = !_isCollapsed),
+                trailingActions: [_profileMenu(onDarkBar: true)],
+              )
+            : const SizedBox.shrink(),
+        _visitedIndices.contains(4)
+            ? InventoryScreen(
+                onMenuPressed: () => setState(() => _isCollapsed = !_isCollapsed),
+                trailingActions: [_profileMenu(onDarkBar: true)],
+              )
+            : const SizedBox.shrink(),
+        _visitedIndices.contains(5)
+            ? PurchaseScreen(
+                onMenuPressed: () => setState(() => _isCollapsed = !_isCollapsed),
+                trailingActions: [_profileMenu(onDarkBar: true)],
+              )
+            : const SizedBox.shrink(),
+      ],
+    );
   }
 
   Widget _simpleTopBar() {

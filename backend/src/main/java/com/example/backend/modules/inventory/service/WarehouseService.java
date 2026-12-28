@@ -44,20 +44,12 @@ public class WarehouseService {
         w.setActive(true);
         Warehouse saved = warehouseRepository.save(w);
 
-        // Automatically create a root VIEW location and default INTERNAL Stock location
-        StockLocation root = new StockLocation();
-        root.setName(saved.getShortName());
-        root.setFullName(saved.getShortName());
-        root.setWarehouse(saved);
-        root.setLocationType(LocationType.VIEW);
-        root.setActive(true);
-        StockLocation savedRoot = locationRepository.save(root);
-
+        // Automatically create only the default INTERNAL Stock location
         StockLocation stock = new StockLocation();
         stock.setName("Stock");
         stock.setFullName(saved.getShortName() + "/Stock");
         stock.setWarehouse(saved);
-        stock.setParent(savedRoot);
+        stock.setParent(null);
         stock.setLocationType(LocationType.INTERNAL);
         stock.setActive(true);
         locationRepository.save(stock);

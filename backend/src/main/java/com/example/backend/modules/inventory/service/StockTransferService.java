@@ -281,7 +281,7 @@ public class StockTransferService {
 
     private void syncProductOnHand(Product product) {
         BigDecimal total = quantRepository.sumInternalQuantityByProductId(product.getId());
-        product.setQuantityOnHand(total != null ? total.doubleValue() : 0.0);
+        product.setQuantityOnHand(total != null ? total : BigDecimal.ZERO);
         productRepository.save(product);
     }
 

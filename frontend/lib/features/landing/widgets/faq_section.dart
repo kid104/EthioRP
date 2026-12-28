@@ -11,7 +11,7 @@ class FaqSection extends StatelessWidget {
     final faqs = [
       (
         'What makes EthioRP different from other ERP solutions?',
-        'EthioRP is built for simplicity, speed, and Ethiopian SME workflows including ETB pricing and 15% VAT invoicing.',
+        'EthioRP is built for simplicity, speed, and Ethiopian SME workflows including ETB pricing and proper VAT invoicing.',
       ),
       (
         'Is EthioRP suitable for small and medium businesses?',

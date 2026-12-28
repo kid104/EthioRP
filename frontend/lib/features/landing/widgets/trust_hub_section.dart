@@ -148,20 +148,22 @@ class _TrustHubSectionState extends State<TrustHubSection>
         children: [
           // Animated curved lines & traveling beam
           Positioned.fill(
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (_, __) {
-                return CustomPaint(
-                  painter: _HubBeamPainter(
-                    leftCount: _leftModules.length,
-                    rightCount: _rightModules.length,
-                    activeIndex: _activeIndex,
-                    progress: _controller.value,
-                    isOutbound: _isOutbound,
-                    beamColors: _beamPalettes[_paletteIndex],
-                  ),
-                );
-              },
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (_, __) {
+                  return CustomPaint(
+                    painter: _HubBeamPainter(
+                      leftCount: _leftModules.length,
+                      rightCount: _rightModules.length,
+                      activeIndex: _activeIndex,
+                      progress: _controller.value,
+                      isOutbound: _isOutbound,
+                      beamColors: _beamPalettes[_paletteIndex],
+                    ),
+                  );
+                },
+              ),
             ),
           ),
 

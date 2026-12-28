@@ -1,5 +1,6 @@
 package com.example.backend.modules.contacts.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.time.Instant;
@@ -23,11 +24,11 @@ public class Contact {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
-    @JsonIgnoreProperties({ "children", "parent", "hibernateLazyInitializer", "handler" })
+    @JsonIgnore
     private Contact parent;
 
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
-    @JsonIgnoreProperties({ "parent", "hibernateLazyInitializer", "handler" })
+    @JsonIgnore
     private List<Contact> children = new ArrayList<>();
 
     @Column(length = 120)

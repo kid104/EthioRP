@@ -22,11 +22,25 @@ class LandingPage extends StatefulWidget {
 
 class _LandingPageState extends State<LandingPage> {
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey _aboutKey = GlobalKey();
+  final GlobalKey _featuresKey = GlobalKey();
+  final GlobalKey _contactKey = GlobalKey();
 
   @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _scrollToSection(GlobalKey key) {
+    final targetContext = key.currentContext;
+    if (targetContext == null) return;
+    Scrollable.ensureVisible(
+      targetContext,
+      duration: const Duration(milliseconds: 550),
+      curve: Curves.easeInOutCubic,
+      alignment: 0.0,
+    );
   }
 
   @override
@@ -39,34 +53,66 @@ class _LandingPageState extends State<LandingPage> {
             controller: _scrollController,
             child: Column(
               children: [
-                LandingNavbar(
-                  isDesktop: isDesktop,
-                  onGetStartedTap: () =>
-                      AuthDialog.show(context, initialMode: AuthMode.login),
+                RepaintBoundary(
+                  child: LandingNavbar(
+                    isDesktop: isDesktop,
+                    onAboutTap: () => _scrollToSection(_aboutKey),
+                    onFeaturesTap: () => _scrollToSection(_featuresKey),
+                    onContactTap: () => _scrollToSection(_contactKey),
+                    onGetStartedTap: () =>
+                        AuthDialog.show(context, initialMode: AuthMode.login),
+                  ),
                 ),
-                HeroSection(
-                  isDesktop: isDesktop,
-                  onGetStartedTap: () =>
-                      AuthDialog.show(context, initialMode: AuthMode.signup),
-                  onDemoTap: () =>
-                      AuthDialog.show(context, initialMode: AuthMode.login),
+                RepaintBoundary(
+                  child: HeroSection(
+                    isDesktop: isDesktop,
+                    onGetStartedTap: () =>
+                        AuthDialog.show(context, initialMode: AuthMode.signup),
+                    onDemoTap: () =>
+                        AuthDialog.show(context, initialMode: AuthMode.login),
+                  ),
                 ),
-                WorkflowBenefitsSection(
-                  isDesktop: isDesktop,
-                  scrollController: _scrollController,
+                RepaintBoundary(
+                  child: Container(
+                    key: _aboutKey,
+                    child: WorkflowBenefitsSection(
+                      isDesktop: isDesktop,
+                      scrollController: _scrollController,
+                    ),
+                  ),
                 ),
-                PowerfulModulesBanner(isDesktop: isDesktop),
-                ModulesGridSection(isDesktop: isDesktop),
-                BusinessCompanionSection(isDesktop: isDesktop),
-                TrustHubSection(isDesktop: isDesktop),
-                FaqSection(isDesktop: isDesktop),
-                ContactSection(isDesktop: isDesktop),
-                ReadyCtaSection(
-                  isDesktop: isDesktop,
-                  onRequestDemo: () =>
-                      AuthDialog.show(context, initialMode: AuthMode.login),
+                RepaintBoundary(
+                  child: Container(
+                    key: _featuresKey,
+                    child: PowerfulModulesBanner(isDesktop: isDesktop),
+                  ),
                 ),
-                const LandingFooter(),
+                RepaintBoundary(
+                  child: ModulesGridSection(isDesktop: isDesktop),
+                ),
+                RepaintBoundary(
+                  child: BusinessCompanionSection(isDesktop: isDesktop),
+                ),
+                RepaintBoundary(
+                  child: TrustHubSection(isDesktop: isDesktop),
+                ),
+                RepaintBoundary(
+                  child: FaqSection(isDesktop: isDesktop),
+                ),
+                RepaintBoundary(
+                  child: Container(
+                    key: _contactKey,
+                    child: ContactSection(isDesktop: isDesktop),
+                  ),
+                ),
+                RepaintBoundary(
+                  child: ReadyCtaSection(
+                    isDesktop: isDesktop,
+                    onRequestDemo: () =>
+                        AuthDialog.show(context, initialMode: AuthMode.login),
+                  ),
+                ),
+                const RepaintBoundary(child: LandingFooter()),
               ],
             ),
           );

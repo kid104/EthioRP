@@ -83,7 +83,7 @@ public class ReorderingRuleService {
 
         BigDecimal qty = (overrideQty != null && overrideQty.compareTo(BigDecimal.ZERO) > 0)
             ? overrideQty
-            : computeToOrder(rule, BigDecimal.valueOf(rule.getProduct().getQuantityOnHand()));
+            : computeToOrder(rule, rule.getProduct().getQuantityOnHand());
 
         if (qty.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalStateException("Order quantity must be greater than zero.");
@@ -174,7 +174,7 @@ public class ReorderingRuleService {
     }
 
     private ReorderingRuleDto toDto(ReorderingRule r) {
-        BigDecimal onHand = BigDecimal.valueOf(r.getProduct().getQuantityOnHand());
+        BigDecimal onHand = r.getProduct().getQuantityOnHand();
         BigDecimal forecasted = onHand;
         BigDecimal toOrder = computeToOrder(r, forecasted);
         return new ReorderingRuleDto(

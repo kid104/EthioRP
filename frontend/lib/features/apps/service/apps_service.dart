@@ -86,7 +86,8 @@ class AppsService {
             'Streamline requests for quotation, purchase orders, supplier bills, and receiving workflows in one unified view.',
         icon: Icons.shopping_bag_rounded,
         iconColor: AppTheme.purpleDeep,
-        isInstalled: false,
+        isInstalled: true,
+        shellIndex: 5,
       ),
       AppModuleModel(
         key: 'point_of_sale',

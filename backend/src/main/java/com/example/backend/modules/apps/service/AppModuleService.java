@@ -24,7 +24,7 @@ public class AppModuleService {
         DEFAULT_STATES.put("crm", false);
         DEFAULT_STATES.put("inventory", false);
         DEFAULT_STATES.put("invoicing", false);
-        DEFAULT_STATES.put("purchase", false);
+        DEFAULT_STATES.put("purchase", true);
         DEFAULT_STATES.put("point_of_sale", false);
         DEFAULT_STATES.put("project", false);
     }

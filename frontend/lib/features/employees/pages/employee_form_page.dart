@@ -147,48 +147,162 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
       AppToast.info(context, 'Save the employee first before adding skills.');
       return;
     }
-    final typeCtrl = TextEditingController(text: 'Technical');
-    final nameCtrl = TextEditingController();
+
+    // Load all previously registered skills to populate Type & Skill dropdowns
+    List<EmployeeSkillModel> catalog = [];
+    try {
+      catalog = await widget.service.listSkillsInventory();
+    } catch (_) {
+      catalog = List.of(_skills);
+    }
+
+    // Group unique skill names by skill type
+    final Map<String, Set<String>> skillsByType = {};
+    for (final s in [...catalog, ..._skills]) {
+      final t = s.skillType.trim();
+      final n = s.skillName.trim();
+      if (t.isEmpty) continue;
+      final bucket = skillsByType.putIfAbsent(t, () => <String>{});
+      if (n.isNotEmpty) bucket.add(n);
+    }
+
+    final registeredTypes = skillsByType.keys.toList()..sort();
+    const otherOption = 'Other';
+
+    String selectedType = registeredTypes.isNotEmpty ? registeredTypes.first : otherOption;
+    List<String> skillsForSelectedType() {
+      if (selectedType == otherOption) return const [];
+      final list = skillsByType[selectedType]?.toList() ?? <String>[];
+      list.sort();
+      return list;
+    }
+
+    var availableSkills = skillsForSelectedType();
+    String selectedSkill = availableSkills.isNotEmpty ? availableSkills.first : otherOption;
+
+    final customTypeCtrl = TextEditingController();
+    final customNameCtrl = TextEditingController();
     final levelCtrl = TextEditingController(text: 'Intermediate');
     double progress = 60;
 
+    if (!mounted) return;
     final added = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
           title: const Text('Add Skill'),
           content: SizedBox(
-            width: 360,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(controller: typeCtrl, decoration: const InputDecoration(labelText: 'Skill Type')),
-                const SizedBox(height: 8),
-                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Skill Name')),
-                const SizedBox(height: 8),
-                TextField(controller: levelCtrl, decoration: const InputDecoration(labelText: 'Level')),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Text('Proficiency: ${progress.round()}%'),
-                    Expanded(
-                      child: Slider(
-                        value: progress,
-                        min: 0,
-                        max: 100,
-                        divisions: 20,
-                        onChanged: (v) => setDlg(() => progress = v),
+            width: 380,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DropdownButtonFormField<String>(
+                    value: selectedType,
+                    decoration: const InputDecoration(labelText: 'Skill Type'),
+                    items: [
+                      ...registeredTypes.map(
+                        (t) => DropdownMenuItem<String>(value: t, child: Text(t)),
+                      ),
+                      const DropdownMenuItem<String>(
+                        value: otherOption,
+                        child: Text('Other (Add new type)'),
+                      ),
+                    ],
+                    onChanged: (val) {
+                      if (val == null) return;
+                      setDlg(() {
+                        selectedType = val;
+                        availableSkills = skillsForSelectedType();
+                        selectedSkill = availableSkills.isNotEmpty
+                            ? availableSkills.first
+                            : otherOption;
+                      });
+                    },
+                  ),
+                  if (selectedType == otherOption) ...[
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: customTypeCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'New Skill Type',
+                        hintText: 'e.g. Technical, Language, Management',
                       ),
                     ),
                   ],
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    key: ValueKey('skill_dd_$selectedType'),
+                    value: selectedSkill,
+                    decoration: const InputDecoration(labelText: 'Skill Name'),
+                    items: [
+                      ...availableSkills.map(
+                        (n) => DropdownMenuItem<String>(value: n, child: Text(n)),
+                      ),
+                      const DropdownMenuItem<String>(
+                        value: otherOption,
+                        child: Text('Other (Add new skill)'),
+                      ),
+                    ],
+                    onChanged: (val) {
+                      if (val == null) return;
+                      setDlg(() => selectedSkill = val);
+                    },
+                  ),
+                  if (selectedSkill == otherOption) ...[
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: customNameCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'New Skill Name',
+                        hintText: 'e.g. Flutter, Accounting, Amharic',
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: levelCtrl,
+                    decoration: const InputDecoration(labelText: 'Level'),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Text('Proficiency: ${progress.round()}%'),
+                      Expanded(
+                        child: Slider(
+                          value: progress,
+                          min: 0,
+                          max: 100,
+                          divisions: 20,
+                          onChanged: (v) => setDlg(() => progress = v),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
             ElevatedButton(
-              onPressed: () => Navigator.pop(ctx, true),
+              onPressed: () {
+                final typeVal = selectedType == otherOption
+                    ? customTypeCtrl.text.trim()
+                    : selectedType;
+                final nameVal = selectedSkill == otherOption
+                    ? customNameCtrl.text.trim()
+                    : selectedSkill;
+                if (typeVal.isEmpty || nameVal.isEmpty) {
+                  AppToast.info(ctx, 'Please enter both skill type and skill name.');
+                  return;
+                }
+                Navigator.pop(ctx, true);
+              },
               child: const Text('Add'),
             ),
           ],
@@ -196,20 +310,34 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
       ),
     );
 
-    if (added == true && nameCtrl.text.trim().isNotEmpty) {
+    final finalType = selectedType == otherOption
+        ? customTypeCtrl.text.trim()
+        : selectedType;
+    final finalName = selectedSkill == otherOption
+        ? customNameCtrl.text.trim()
+        : selectedSkill;
+
+    customTypeCtrl.dispose();
+    customNameCtrl.dispose();
+
+    if (added == true && finalType.isNotEmpty && finalName.isNotEmpty) {
       final created = await widget.service.addSkill(
         empId,
         EmployeeSkillModel(
           employeeId: empId,
           employeeName: _nameCtrl.text.trim(),
-          skillType: typeCtrl.text.trim(),
-          skillName: nameCtrl.text.trim(),
+          skillType: finalType,
+          skillName: finalName,
           levelName: levelCtrl.text.trim(),
           levelProgress: progress.round(),
         ),
       );
-      if (mounted) setState(() => _skills.add(created));
+      if (mounted) {
+        setState(() => _skills.add(created));
+        AppToast.success(context, 'Added "$finalName" ($finalType).');
+      }
     }
+    levelCtrl.dispose();
   }
 
   Future<void> _toggleArchive() async {

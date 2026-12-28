@@ -81,29 +81,24 @@ class ReadyCtaSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      'Ready to Transform Your\nBusiness with ',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.textDark,
-                        height: 1.25,
-                      ),
+                Text.rich(
+                  TextSpan(
+                    style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.textDark,
+                      height: 1.25,
                     ),
-                    const EthioRpLogoText(fontSize: 32),
-                    Text(
-                      '?',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.textDark,
-                        height: 1.25,
+                    children: const [
+                      TextSpan(text: 'Ready to Transform Your\nBusiness with '),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.baseline,
+                        baseline: TextBaseline.alphabetic,
+                        child: EthioRpLogoText(fontSize: 32),
                       ),
-                    ),
-                  ],
+                      TextSpan(text: '?'),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Text(
@@ -146,31 +141,25 @@ class ReadyCtaSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Wrap(
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                'Ready to Transform Your Business with ',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.textDark,
-                  height: 1.3,
-                ),
+          Text.rich(
+            TextSpan(
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: AppTheme.textDark,
+                height: 1.3,
               ),
-              const EthioRpLogoText(fontSize: 22),
-              Text(
-                '?',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.textDark,
-                  height: 1.3,
+              children: const [
+                TextSpan(text: 'Ready to Transform Your Business with '),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.baseline,
+                  baseline: TextBaseline.alphabetic,
+                  child: EthioRpLogoText(fontSize: 22),
                 ),
-              ),
-            ],
+                TextSpan(text: '?'),
+              ],
+            ),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
           Text(
