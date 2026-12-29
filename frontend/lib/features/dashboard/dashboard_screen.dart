@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/theme/app_theme.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -9,7 +10,7 @@ class DashboardScreen extends StatelessWidget {
       width: double.infinity,
       height: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.transparent,
+        color: AppTheme.transparent,
         borderRadius: BorderRadius.circular(16),
       ),
     );

@@ -25,4 +25,24 @@ class AuthService {
   }) {
     return _datasource.login(email: email, password: password);
   }
+
+  static Future<Map<String, dynamic>> updateProfile({
+    required int id,
+    required String fullName,
+    required String businessName,
+    required String email,
+    required String role,
+    String? currentPassword,
+    String? newPassword,
+  }) {
+    return _datasource.updateProfile(
+      id: id,
+      fullName: fullName,
+      businessName: businessName,
+      email: email,
+      role: role,
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
+  }
 }

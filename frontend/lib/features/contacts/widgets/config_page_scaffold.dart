@@ -27,8 +27,8 @@ class ConfigPageScaffold extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
             border: Border(bottom: BorderSide(color: AppTheme.borderLight)),
           ),
           child: Row(
@@ -38,7 +38,7 @@ class ConfigPageScaffold extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.textDark,
@@ -47,7 +47,7 @@ class ConfigPageScaffold extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
                       color: AppTheme.textMuted,
                     ),
@@ -63,7 +63,7 @@ class ConfigPageScaffold extends StatelessWidget {
                   onChanged: onSearchChanged,
                   decoration: InputDecoration(
                     hintText: 'Search...',
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                         fontSize: 13.5, color: AppTheme.textMuted),
                     prefixIcon: const Icon(Icons.search_rounded, size: 18),
                     suffixIcon: searchController.text.isNotEmpty
@@ -78,11 +78,11 @@ class ConfigPageScaffold extends StatelessWidget {
                     contentPadding: const EdgeInsets.symmetric(vertical: 0),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: AppTheme.borderLight),
+                      borderSide: BorderSide(color: AppTheme.borderLight),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: AppTheme.borderLight),
+                      borderSide: BorderSide(color: AppTheme.borderLight),
                     ),
                   ),
                 ),
@@ -90,18 +90,18 @@ class ConfigPageScaffold extends StatelessWidget {
               const SizedBox(width: 16),
               Text(
                 recordCount == 0 ? '0 / 0' : '1-$recordCount / $recordCount',
-                style: const TextStyle(fontSize: 13, color: AppTheme.textMuted),
+                style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
               ),
             ],
           ),
         ),
         Expanded(
           child: Container(
-            color: Colors.white,
+            color: AppTheme.surface,
             width: double.infinity,
             height: double.infinity,
             child: !hasAnyContacts
-                ? const Center(
+                ? Center(
                     child: Text(
                       'No registered contacts yet. Add a contact to see this breakdown.',
                       style: TextStyle(color: AppTheme.textMuted, fontSize: 14),

@@ -11,6 +11,7 @@ class EmployeesDatasource {
     int? departmentId,
     String? company,
     String? query,
+    bool archived = false,
   }) async {
     final params = <String, String>{};
     if (departmentId != null) params['departmentId'] = '$departmentId';
@@ -19,6 +20,9 @@ class EmployeesDatasource {
     }
     if (query != null && query.trim().isNotEmpty) {
       params['q'] = query.trim();
+    }
+    if (archived) {
+      params['archived'] = 'true';
     }
     final uri = Uri.parse(_base).replace(queryParameters: params.isEmpty ? null : params);
     final res = await http.get(uri);
@@ -54,9 +58,23 @@ class EmployeesDatasource {
   }
 
   Future<void> archiveEmployee(int id) async {
+    final res = await http.put(Uri.parse('$_base/$id/archive'));
+    if (res.statusCode != 200) {
+      throw Exception('Failed to archive employee (${res.statusCode})');
+    }
+  }
+
+  Future<void> restoreEmployee(int id) async {
+    final res = await http.put(Uri.parse('$_base/$id/restore'));
+    if (res.statusCode != 200) {
+      throw Exception('Failed to restore employee (${res.statusCode})');
+    }
+  }
+
+  Future<void> deleteEmployeePermanently(int id) async {
     final res = await http.delete(Uri.parse('$_base/$id'));
     if (res.statusCode != 200 && res.statusCode != 204) {
-      throw Exception('Failed to archive employee (${res.statusCode})');
+      throw Exception('Failed to delete employee (${res.statusCode})');
     }
   }
 

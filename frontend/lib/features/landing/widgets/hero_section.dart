@@ -57,14 +57,14 @@ class HeroSection extends StatelessWidget {
                       child: const Text(
                         'New',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppTheme.textOnPrimary,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'All-in-One ERP Solution',
                       style: TextStyle(
                         color: AppTheme.textDark,
@@ -117,7 +117,7 @@ class HeroSection extends StatelessWidget {
 
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 620),
-                child: const Text(
+                child: Text(
                   'Manage sales, inventory, finance, and more with one smart ERP platform built to simplify and scale your business.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -142,7 +142,7 @@ class HeroSection extends StatelessWidget {
                     iconAlignment: IconAlignment.end,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryBlue,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppTheme.textOnPrimary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 28,
                         vertical: 16,

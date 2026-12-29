@@ -23,8 +23,9 @@ public class EmployeeController {
     public List<EmployeeDto> listEmployees(
             @RequestParam(required = false) Long departmentId,
             @RequestParam(required = false) String company,
-            @RequestParam(required = false) String q) {
-        return service.listEmployees(departmentId, company, q);
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false, defaultValue = "false") boolean archived) {
+        return service.listEmployees(departmentId, company, q, archived);
     }
 
     @GetMapping("/{id}")
@@ -42,9 +43,19 @@ public class EmployeeController {
         return service.saveEmployee(id, dto);
     }
 
+    @PutMapping("/{id}/archive")
+    public EmployeeDto archiveEmployee(@PathVariable Long id) {
+        return service.setEmployeeActive(id, false);
+    }
+
+    @PutMapping("/{id}/restore")
+    public EmployeeDto restoreEmployee(@PathVariable Long id) {
+        return service.setEmployeeActive(id, true);
+    }
+
     @DeleteMapping("/{id}")
-    public void archiveEmployee(@PathVariable Long id) {
-        service.deleteEmployee(id);
+    public void deleteEmployeePermanently(@PathVariable Long id) {
+        service.deleteEmployeePermanently(id);
     }
 
     @GetMapping("/departments")

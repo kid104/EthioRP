@@ -11,7 +11,7 @@ class FaqSection extends StatelessWidget {
     final faqs = [
       (
         'What makes EthioRP different from other ERP solutions?',
-        'EthioRP is built for simplicity, speed, and Ethiopian SME workflows including ETB pricing and 15% VAT invoicing.',
+        'EthioRP is built for simplicity, speed, and Ethiopian SME workflows including ETB pricing and proper VAT invoicing.',
       ),
       (
         'Is EthioRP suitable for small and medium businesses?',
@@ -27,7 +27,7 @@ class FaqSection extends StatelessWidget {
       ),
     ];
 
-    final heading = const Column(
+    final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -64,7 +64,7 @@ class FaqSection extends StatelessWidget {
                 shape: const Border(),
                 title: Text(
                   faq.$1,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 14.5,
                     color: AppTheme.textDark,
@@ -74,7 +74,7 @@ class FaqSection extends StatelessWidget {
                 children: [
                   Text(
                     faq.$2,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppTheme.textMuted,
                       fontSize: 13.5,
                       height: 1.5,

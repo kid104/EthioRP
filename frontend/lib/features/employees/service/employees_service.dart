@@ -8,11 +8,13 @@ class EmployeesService {
     int? departmentId,
     String? company,
     String? query,
+    bool archived = false,
   }) =>
       _ds.fetchEmployees(
         departmentId: departmentId,
         company: company,
         query: query,
+        archived: archived,
       );
 
   Future<EmployeeModel> saveEmployee(EmployeeModel employee) =>
@@ -21,6 +23,11 @@ class EmployeesService {
           : _ds.updateEmployee(employee.id!, employee);
 
   Future<void> archiveEmployee(int id) => _ds.archiveEmployee(id);
+
+  Future<void> restoreEmployee(int id) => _ds.restoreEmployee(id);
+
+  Future<void> deleteEmployeePermanently(int id) =>
+      _ds.deleteEmployeePermanently(id);
 
   Future<List<DepartmentModel>> listDepartments() => _ds.fetchDepartments();
 

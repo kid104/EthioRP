@@ -2,16 +2,18 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/app_toast.dart';
 import '../datasource/contacts_datasource.dart';
 import '../models/contact_model.dart';
 import '../utils/contact_image_helper.dart';
 import '../widgets/create_child_contact_dialog.dart';
 import '../widgets/odoo_pager.dart';
+import '../../../shared/widgets/fullscreen_image_viewer.dart';
 
 class ContactFormScreen extends StatefulWidget {
   final ContactModel? existing;
   final ContactsDatasource datasource;
-  final void Function({bool reload}) onDone;
+  final void Function({bool reload, ContactModel? saved, int? removedId}) onDone;
   final int recordIndex;
   final int totalRecords;
   final VoidCallback? onPrevRecord;
@@ -52,7 +54,8 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
 
   String? _imageDataUri;
   Uint8List? _imageBytes;
-  bool _saving = false;
+  String? _busyAction; // 'save', 'archive', 'unarchive'
+  bool get _saving => _busyAction != null;
   int _activeSubTab = 0;
   List<ContactModel> _children = [];
 
@@ -124,7 +127,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
         const SnackBar(
           content: Text(
               'Please save this company first before adding contacts under it.'),
-          backgroundColor: Color(0xFFD97706),
+          backgroundColor: AppTheme.warning,
         ),
       );
       return;
@@ -154,7 +157,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please choose an image smaller than 2 MB.'),
-          backgroundColor: Color(0xFFDC2626),
+          backgroundColor: AppTheme.danger,
         ),
       );
       return;
@@ -175,7 +178,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
 
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() => _saving = true);
+    setState(() => _busyAction = 'save');
     try {
       final payload = ContactModel(
         id: widget.existing?.id,
@@ -199,48 +202,150 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
         active: widget.existing?.active ?? true,
         notes: _notesCtrl.text.trim(),
       );
+      final ContactModel saved;
       if (widget.existing?.id != null) {
-        await widget.datasource.updateContact(widget.existing!.id!, payload);
+        saved = await widget.datasource.updateContact(widget.existing!.id!, payload);
       } else {
-        await widget.datasource.createContact(payload);
+        saved = await widget.datasource.createContact(payload);
       }
       if (!mounted) return;
-      widget.onDone(reload: true);
+      AppToast.success(context, 'Contact saved successfully.');
+      widget.onDone(saved: saved);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString().replaceFirst('Exception: ', '')),
-          backgroundColor: const Color(0xFFDC2626),
-        ),
-      );
+      AppToast.error(context, e.toString().replaceFirst('Exception: ', ''));
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _busyAction = null);
     }
   }
 
   Future<void> _archive() async {
     if (widget.existing?.id == null) return;
-    setState(() => _saving = true);
+    setState(() => _busyAction = 'archive');
     try {
-      await widget.datasource.archiveContact(widget.existing!.id!);
+      final id = widget.existing!.id!;
+      await widget.datasource.archiveContact(id);
       if (!mounted) return;
-      widget.onDone(reload: true);
+      AppToast.info(context, 'Contact archived.');
+      widget.onDone(removedId: id);
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _busyAction = null);
     }
   }
 
   Future<void> _unarchive() async {
     if (widget.existing?.id == null) return;
-    setState(() => _saving = true);
+    setState(() => _busyAction = 'unarchive');
     try {
-      await widget.datasource.unarchiveContact(widget.existing!.id!);
+      final id = widget.existing!.id!;
+      await widget.datasource.unarchiveContact(id);
       if (!mounted) return;
-      widget.onDone(reload: true);
+      AppToast.info(context, 'Contact restored.');
+      widget.onDone(removedId: id);
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _busyAction = null);
     }
+  }
+
+  Future<void> _confirmDelete() async {
+    final c = widget.existing;
+    if (c?.id == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppTheme.surface,
+        title: Text(
+          'Delete Contact Permanently?',
+          style: TextStyle(color: AppTheme.textDark, fontWeight: FontWeight.w700),
+        ),
+        content: Text(
+          'This will permanently remove ${c!.name}. This action cannot be undone.',
+          style: TextStyle(color: AppTheme.textMuted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.danger,
+              foregroundColor: AppTheme.textOnPrimary,
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _busyAction = 'delete');
+    try {
+      final id = c!.id!;
+      await widget.datasource.deleteContactPermanently(id);
+      if (!mounted) return;
+      AppToast.info(context, 'Contact deleted permanently.');
+      widget.onDone(removedId: id);
+    } catch (e) {
+      if (mounted) {
+        AppToast.error(context, 'Delete failed: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _busyAction = null);
+    }
+  }
+
+  Widget _buildInventoryStyleAction({
+    required String label,
+    required String loadingLabel,
+    required IconData icon,
+    required bool isActive,
+    required bool isAnyBusy,
+    required VoidCallback onPressed,
+    required Color activeBgColor,
+    Color? idleColor,
+  }) {
+    final fg = idleColor ?? AppTheme.textDark;
+    return Material(
+      color: isActive ? activeBgColor : AppTheme.transparent,
+      borderRadius: BorderRadius.circular(6),
+      child: InkWell(
+        onTap: isAnyBusy ? null : onPressed,
+        borderRadius: BorderRadius.circular(6),
+        splashColor: AppTheme.shadowBlack.withValues(alpha: 0.2),
+        highlightColor: AppTheme.shadowBlack.withValues(alpha: 0.14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isActive)
+                const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppTheme.textOnPrimary,
+                  ),
+                )
+              else
+                Icon(icon, color: isAnyBusy ? fg.withValues(alpha: 0.4) : fg, size: 18),
+              const SizedBox(width: 6),
+              Text(
+                isActive ? loadingLabel : label,
+                style: TextStyle(
+                  color: isActive
+                      ? AppTheme.textOnPrimary
+                      : (isAnyBusy ? fg.withValues(alpha: 0.4) : fg),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -260,8 +365,8 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
             border: Border(bottom: BorderSide(color: AppTheme.borderLight)),
           ),
           child: Row(
@@ -271,7 +376,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                 icon: const Icon(Icons.arrow_back_rounded, size: 18),
                 label: const Text('Contacts'),
               ),
-              const Text(' / ', style: TextStyle(color: AppTheme.textMuted)),
+              Text(' / ', style: TextStyle(color: AppTheme.textMuted)),
               Text(
                 widget.existing == null ? 'New' : widget.existing!.name,
                 style:
@@ -283,13 +388,13 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDC2626).withValues(alpha: 0.12),
+                    color: AppTheme.danger.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Text(
                     'Archived',
                     style: TextStyle(
-                      color: Color(0xFFDC2626),
+                      color: AppTheme.danger,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -297,36 +402,73 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                 ),
               ],
               const Spacer(),
-              if (widget.existing != null)
-                TextButton.icon(
-                  onPressed:
-                      _saving ? null : (isArchived ? _unarchive : _archive),
-                  icon: Icon(
-                    isArchived
-                        ? Icons.unarchive_outlined
-                        : Icons.archive_outlined,
-                    size: 18,
-                  ),
-                  style: TextButton.styleFrom(
-                    foregroundColor: isArchived
-                        ? AppTheme.primaryBlue
-                        : const Color(0xFFDC2626),
-                  ),
-                  label: Text(isArchived ? 'Unarchive' : 'Archive'),
+              if (widget.existing?.id != null) ...[
+                _buildInventoryStyleAction(
+                  label: isArchived ? 'Restore' : 'Archive',
+                  loadingLabel: isArchived ? 'Restoring...' : 'Archiving...',
+                  icon: isArchived
+                      ? Icons.unarchive_outlined
+                      : Icons.archive_outlined,
+                  isActive: _busyAction == 'archive' || _busyAction == 'unarchive',
+                  isAnyBusy: _saving,
+                  onPressed: isArchived ? _unarchive : _archive,
+                  activeBgColor: AppTheme.warningDark,
+                  idleColor: AppTheme.warningDark,
                 ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 4),
+                _buildInventoryStyleAction(
+                  label: 'Delete',
+                  loadingLabel: 'Deleting...',
+                  icon: Icons.delete_forever_outlined,
+                  isActive: _busyAction == 'delete',
+                  isAnyBusy: _saving,
+                  onPressed: _confirmDelete,
+                  activeBgColor: AppTheme.dangerDark,
+                  idleColor: AppTheme.danger,
+                ),
+                const SizedBox(width: 8),
+              ],
               OutlinedButton(
-                onPressed: () => widget.onDone(reload: false),
+                onPressed: _saving ? null : () => widget.onDone(reload: false),
                 child: const Text('Discard'),
               ),
               const SizedBox(width: 8),
               ElevatedButton(
                 onPressed: _saving ? null : _save,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryBlue,
-                  foregroundColor: Colors.white,
+                  backgroundColor: _busyAction == 'save'
+                      ? AppTheme.primaryBlueDark
+                      : AppTheme.primaryBlue,
+                  disabledBackgroundColor: _busyAction == 'save'
+                      ? AppTheme.primaryBlueDark
+                      : AppTheme.primaryBlue.withValues(alpha: 0.5),
+                  foregroundColor: AppTheme.textOnPrimary,
+                  disabledForegroundColor: AppTheme.textOnPrimary,
                 ),
-                child: Text(_saving ? 'Saving...' : 'Save'),
+                child: _busyAction == 'save'
+                    ? const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppTheme.textOnPrimary,
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Text('Saving...'),
+                        ],
+                      )
+                    : const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.save_outlined, size: 17),
+                          SizedBox(width: 6),
+                          Text('Save'),
+                        ],
+                      ),
               ),
               if (widget.recordIndex >= 0 && widget.totalRecords > 0) ...[
                 const SizedBox(width: 14),
@@ -350,7 +492,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(28, 24, 28, 28),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppTheme.surface,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: AppTheme.borderLight),
                   ),
@@ -365,7 +507,13 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                             Column(
                               children: [
                                 InkWell(
-                                  onTap: _pickImage,
+                                  onTap: previewProvider != null
+                                      ? () => FullscreenImageViewer.open(
+                                          context,
+                                          imageProvider: previewProvider!,
+                                          title: _nameCtrl.text.trim(),
+                                        )
+                                      : _pickImage,
                                   child: Container(
                                     width: 118,
                                     height: 118,
@@ -382,7 +530,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                           : null,
                                     ),
                                     child: previewProvider == null
-                                        ? const Icon(
+                                        ? Icon(
                                             Icons.add_a_photo_outlined,
                                             color: AppTheme.textMuted,
                                             size: 30,
@@ -402,15 +550,15 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                           minimumSize: const Size(0, 22),
                                         ),
                                         child: const Text('Change',
-                                            style: TextStyle(fontSize: 11)),
+                                            style: TextStyle(fontSize: 15)),
                                       ),
                                       IconButton(
                                         tooltip: 'Remove Photo',
                                         onPressed: _removeImage,
                                         icon: const Icon(
                                           Icons.delete_outline_rounded,
-                                          size: 14,
-                                          color: Color(0xFFDC2626),
+                                          size: 18,
+                                          color: AppTheme.danger,
                                         ),
                                         padding: EdgeInsets.zero,
                                         constraints: const BoxConstraints(),
@@ -434,18 +582,18 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                   const SizedBox(height: 6),
                                   TextFormField(
                                     controller: _nameCtrl,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 28,
                                       fontWeight: FontWeight.w500,
                                       color: AppTheme.textDark,
                                       height: 1.15,
                                     ),
-                                    decoration: const InputDecoration(
+                                    decoration: InputDecoration(
                                       hintText: 'Name',
                                       hintStyle: TextStyle(
                                         fontSize: 28,
                                         fontWeight: FontWeight.w400,
-                                        color: Color(0xFF94A3B8),
+                                        color: AppTheme.textSubtle,
                                       ),
                                       border: InputBorder.none,
                                       enabledBorder: InputBorder.none,
@@ -485,13 +633,13 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                         width: 240,
                                         child: TextFormField(
                                           controller: _phoneCtrl,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                               fontSize: 14,
                                               color: AppTheme.textDark),
-                                          decoration: const InputDecoration(
+                                          decoration: InputDecoration(
                                             hintText: 'Phone',
                                             hintStyle: TextStyle(
-                                                color: Color(0xFF94A3B8)),
+                                                color: AppTheme.textSubtle),
                                             isDense: true,
                                             contentPadding:
                                                 EdgeInsets.only(bottom: 4),
@@ -620,7 +768,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                           onSelected: (v) =>
                                               setState(() => _isCustomer = v),
                                           selectedColor:
-                                              const Color(0xFF2563EB)
+                                              AppTheme.accentBlue
                                                   .withValues(alpha: 0.14),
                                           visualDensity: VisualDensity.compact,
                                         ),
@@ -631,7 +779,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                           onSelected: (v) =>
                                               setState(() => _isSupplier = v),
                                           selectedColor:
-                                              const Color(0xFFD97706)
+                                              AppTheme.warning
                                                   .withValues(alpha: 0.14),
                                           visualDensity: VisualDensity.compact,
                                         ),
@@ -645,7 +793,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                         ),
                         const SizedBox(height: 28),
                         Container(
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             border: Border(
                               bottom: BorderSide(color: AppTheme.borderLight),
                             ),
@@ -660,10 +808,10 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                       horizontal: 16, vertical: 10),
                                   decoration: BoxDecoration(
                                     color: active
-                                        ? Colors.white
-                                        : Colors.transparent,
+                                        ? AppTheme.textOnPrimary
+                                        : AppTheme.transparent,
                                     border: active
-                                        ? const Border(
+                                        ? Border(
                                             top: BorderSide(
                                                 color: AppTheme.borderLight),
                                             left: BorderSide(
@@ -720,7 +868,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
               border: Border.all(
                 color: selected
                     ? AppTheme.primaryBlue
-                    : const Color(0xFFCBD5E1),
+                    : AppTheme.borderStrong,
                 width: selected ? 5 : 1.5,
               ),
             ),
@@ -750,7 +898,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
             padding: EdgeInsets.only(top: alignTop ? 4 : 0),
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textDark,
@@ -767,10 +915,10 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
   Widget _inlineField(TextEditingController ctrl, {required String hint}) {
     return TextFormField(
       controller: ctrl,
-      style: const TextStyle(fontSize: 13.5, color: AppTheme.textDark),
+      style: TextStyle(fontSize: 13.5, color: AppTheme.textDark),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
+        hintStyle: TextStyle(fontSize: 13.5, color: AppTheme.textSubtle),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(vertical: 4),
         border: InputBorder.none,
@@ -786,7 +934,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
     switch (_activeSubTab) {
       case 0:
         if (_contactType != 'COMPANY') {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Text(
               'Switch contact type to Company to add contacts under it.',
@@ -805,7 +953,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                 width: 280,
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppTheme.surface,
                   border: Border.all(color: AppTheme.borderLight),
                   borderRadius: BorderRadius.circular(4),
                 ),
@@ -844,7 +992,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                             child.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13.5,
                               color: AppTheme.textDark,
@@ -863,7 +1011,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                     child.email!,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 11.5,
                                         color: AppTheme.textDark),
                                   ),
@@ -884,7 +1032,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                     child.phone!,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 11.5,
                                         color: AppTheme.textDark),
                                   ),
@@ -905,7 +1053,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
                                     child.jobTitle!,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 11.5,
                                         color: AppTheme.textMuted),
                                   ),
@@ -958,7 +1106,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
           padding: const EdgeInsets.symmetric(vertical: 16),
           child: Text(
             '${_subTabs[_activeSubTab]} settings will appear here.',
-            style: const TextStyle(color: AppTheme.textMuted, fontSize: 13.5),
+            style: TextStyle(color: AppTheme.textMuted, fontSize: 13.5),
           ),
         );
     }

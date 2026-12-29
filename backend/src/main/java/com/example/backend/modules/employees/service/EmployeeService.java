@@ -3,7 +3,7 @@ package com.example.backend.modules.employees.service;
 import com.example.backend.modules.employees.dto.DepartmentDto;
 import com.example.backend.modules.employees.dto.EmployeeDto;
 import com.example.backend.modules.employees.dto.EmployeeSkillDto;
-import com.example.backend.modules.employees.model.Employee;
+import com.example.backend.modules.employees.entity.Employee;
 import com.example.backend.modules.employees.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,8 +25,10 @@ public class EmployeeService {
     }
 
     @Transactional(readOnly = true)
-    public List<EmployeeDto> listEmployees(Long departmentId, String company, String query) {
-        List<Employee> rows = employeeRepo.findByActiveTrueOrderByNameAsc();
+    public List<EmployeeDto> listEmployees(Long departmentId, String company, String query, boolean archived) {
+        List<Employee> rows = archived
+                ? employeeRepo.findByActiveFalseOrderByNameAsc()
+                : employeeRepo.findByActiveTrueOrderByNameAsc();
 
         String q = query == null ? "" : query.trim().toLowerCase();
         String c = company == null ? "" : company.trim().toLowerCase();
@@ -115,11 +117,24 @@ public class EmployeeService {
     }
 
     @Transactional
-    public void deleteEmployee(Long id) {
+    public EmployeeDto setEmployeeActive(Long id, boolean active) {
         Employee e = employeeRepo.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Employee not found: " + id));
-        e.setActive(false);
-        employeeRepo.save(e);
+        e.setActive(active);
+        return toDto(employeeRepo.save(e));
+    }
+
+    @Transactional
+    public void deleteEmployeePermanently(Long id) {
+        if (!employeeRepo.existsById(id)) {
+            throw new IllegalArgumentException("Employee not found: " + id);
+        }
+        employeeRepo.deleteById(id);
+    }
+
+    @Transactional
+    public void deleteEmployee(Long id) {
+        setEmployeeActive(id, false);
     }
 
     // Departments derived dynamically from the single employees table

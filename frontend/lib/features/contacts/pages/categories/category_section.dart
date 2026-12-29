@@ -13,14 +13,14 @@ Future<CategorySection?> showContactsCategoriesMenu(BuildContext context) {
   final width = MediaQuery.of(context).size.width;
   return showMenu<CategorySection>(
     context: context,
-    color: Colors.white,
+    color: AppTheme.surface,
     elevation: 6,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(6),
-      side: const BorderSide(color: AppTheme.borderLight),
+      side: BorderSide(color: AppTheme.borderLight),
     ),
     position: RelativeRect.fromLTRB(290, 50, width - 290, 0),
-    items: const [
+    items: [
       PopupMenuItem(
         value: CategorySection.contactTags,
         height: 36,

@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import '../widgets/employee_kanban_card.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/app_toast.dart';
 import '../models/employee_model.dart';
 import '../service/employees_service.dart';
 
@@ -41,7 +42,8 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
 
   int? _departmentId;
   String? _avatarUrl;
-  bool _saving = false;
+  String? _busyAction; // 'save', 'archive', 'delete'
+  bool get _saving => _busyAction != null;
   late List<EmployeeSkillModel> _skills;
 
   @override
@@ -93,12 +95,10 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter the required employee name.')),
-      );
+      AppToast.error(context, 'Please enter the required employee name.');
       return;
     }
-    setState(() => _saving = true);
+    setState(() => _busyAction = 'save');
     try {
       final tags = _tagsCtrl.text
           .split(',')
@@ -128,24 +128,23 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
       );
 
       final saved = await widget.service.saveEmployee(payload);
-      if (mounted) Navigator.of(context).pop(saved);
+      if (mounted) {
+        AppToast.success(context, 'Employee saved successfully.');
+        Navigator.of(context).pop({'saved': saved});
+      }
     } catch (err) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Save failed: $err')),
-        );
+        AppToast.error(context, 'Save failed: $err');
       }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) setState(() => _busyAction = null);
     }
   }
 
   Future<void> _showAddSkillDialog() async {
     final empId = widget.initialEmployee?.id;
     if (empId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Save the employee first before adding skills.')),
-      );
+      AppToast.info(context, 'Save the employee first before adding skills.');
       return;
     }
     final typeCtrl = TextEditingController(text: 'Technical');
@@ -213,6 +212,132 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
     }
   }
 
+  Future<void> _toggleArchive() async {
+    final emp = widget.initialEmployee;
+    if (emp?.id == null) return;
+    final willArchive = emp!.active;
+    setState(() => _busyAction = 'archive');
+    try {
+      if (willArchive) {
+        await widget.service.archiveEmployee(emp.id!);
+      } else {
+        await widget.service.restoreEmployee(emp.id!);
+      }
+      if (!mounted) return;
+      AppToast.info(context, willArchive ? 'Employee archived.' : 'Employee restored.');
+      Navigator.of(context).pop({'removedId': emp.id});
+    } catch (err) {
+      if (mounted) {
+        AppToast.error(context, 'Status update failed: $err');
+      }
+    } finally {
+      if (mounted) setState(() => _busyAction = null);
+    }
+  }
+
+  Future<void> _confirmAndDelete() async {
+    final emp = widget.initialEmployee;
+    if (emp?.id == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppTheme.surface,
+        title: Text(
+          'Delete Employee Permanently?',
+          style: TextStyle(color: AppTheme.textDark, fontWeight: FontWeight.w700),
+        ),
+        content: Text(
+          'This will permanently remove ${emp!.name} and their data. This action cannot be undone.',
+          style: TextStyle(color: AppTheme.textMuted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text('Cancel', style: TextStyle(color: AppTheme.textMuted)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.danger,
+              foregroundColor: AppTheme.textOnPrimary,
+            ),
+            child: const Text('Delete Permanently'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+    setState(() => _busyAction = 'delete');
+    try {
+      await widget.service.deleteEmployeePermanently(emp!.id!);
+      if (!mounted) return;
+      AppToast.info(context, 'Employee deleted permanently.');
+      Navigator.of(context).pop({'removedId': emp.id});
+    } catch (err) {
+      if (mounted) {
+        AppToast.error(context, 'Delete failed: $err');
+      }
+    } finally {
+      if (mounted) setState(() => _busyAction = null);
+    }
+  }
+
+  Widget _buildAppBarAction({
+    required String label,
+    required String loadingLabel,
+    required IconData icon,
+    required bool isActive,
+    required bool isAnyBusy,
+    required VoidCallback onPressed,
+    Color? activeBgColor,
+  }) {
+    final bg = activeBgColor ?? AppTheme.primaryBlueDark;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      child: Material(
+        color: isActive ? bg.withValues(alpha: 0.9) : AppTheme.transparent,
+        borderRadius: BorderRadius.circular(6),
+        child: InkWell(
+          onTap: isAnyBusy ? null : onPressed,
+          borderRadius: BorderRadius.circular(6),
+          splashColor: AppTheme.shadowBlack.withValues(alpha: 0.28),
+          highlightColor: AppTheme.shadowBlack.withValues(alpha: 0.2),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (isActive)
+                  const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppTheme.textOnPrimary,
+                    ),
+                  )
+                else
+                  Icon(icon, color: AppTheme.textOnPrimary, size: 18),
+                const SizedBox(width: 6),
+                Text(
+                  isActive ? loadingLabel : label,
+                  style: TextStyle(
+                    color: isAnyBusy && !isActive
+                        ? AppTheme.textOnPrimary.withValues(alpha: 0.5)
+                        : AppTheme.textOnPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.initialEmployee != null;
@@ -220,13 +345,39 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
       backgroundColor: AppTheme.bgTint,
       appBar: AppBar(
         backgroundColor: AppTheme.primaryBlue,
-        foregroundColor: Colors.white,
+        foregroundColor: AppTheme.textOnPrimary,
         title: Text(isEdit ? widget.initialEmployee!.name : 'New Employee'),
         actions: [
-          TextButton.icon(
-            onPressed: _saving ? null : _save,
-            icon: const Icon(Icons.save_outlined, color: AppTheme.surface, size: 18),
-            label: const Text('Save', style: TextStyle(color: AppTheme.surface, fontWeight: FontWeight.w700)),
+          if (isEdit && widget.initialEmployee?.id != null) ...[
+            _buildAppBarAction(
+              label: widget.initialEmployee!.active ? 'Archive' : 'Restore',
+              loadingLabel: widget.initialEmployee!.active ? 'Archiving...' : 'Restoring...',
+              icon: widget.initialEmployee!.active
+                  ? Icons.archive_outlined
+                  : Icons.unarchive_outlined,
+              isActive: _busyAction == 'archive',
+              isAnyBusy: _saving,
+              onPressed: _toggleArchive,
+              activeBgColor: AppTheme.warningDark,
+            ),
+            _buildAppBarAction(
+              label: 'Delete',
+              loadingLabel: 'Deleting...',
+              icon: Icons.delete_forever_outlined,
+              isActive: _busyAction == 'delete',
+              isAnyBusy: _saving,
+              onPressed: _confirmAndDelete,
+              activeBgColor: AppTheme.dangerDark,
+            ),
+          ],
+          _buildAppBarAction(
+            label: 'Save',
+            loadingLabel: 'Saving...',
+            icon: Icons.save_outlined,
+            isActive: _busyAction == 'save',
+            isAnyBusy: _saving,
+            onPressed: _save,
+            activeBgColor: AppTheme.primaryBlueDark,
           ),
           const SizedBox(width: 8),
         ],
@@ -325,7 +476,7 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
             SizedBox(
               width: 340,
               child: DropdownButtonFormField<int?>(
-                initialValue: _departmentId,
+                value: _departmentId,
                 decoration: const InputDecoration(labelText: 'Department', border: OutlineInputBorder()),
                 items: [
                   const DropdownMenuItem<int?>(value: null, child: Text('None')),
@@ -383,7 +534,7 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
                 ? const Center(child: Text('No skills recorded yet.'))
                 : ListView.separated(
                     itemCount: _skills.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (_, i) {
                       final s = _skills[i];
                       return ListTile(
@@ -397,7 +548,7 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
                           ],
                         ),
                         trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
+                          icon: const Icon(Icons.delete_outline, color: AppTheme.danger),
                           onPressed: s.id == null
                               ? null
                               : () async {

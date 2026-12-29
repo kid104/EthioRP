@@ -77,7 +77,7 @@ class _AuthDialogState extends State<AuthDialog> {
         right: 24,
         bottom: 28,
         child: Material(
-          color: Colors.transparent,
+          color: AppTheme.transparent,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
@@ -88,12 +88,12 @@ class _AuthDialogState extends State<AuthDialog> {
                 ),
                 decoration: BoxDecoration(
                   color: isError
-                      ? const Color(0xFFDC2626)
+                      ? AppTheme.danger
                       : AppTheme.primaryBlue,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.2),
+                      color: AppTheme.shadowBlack.withValues(alpha: 0.2),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),
@@ -105,7 +105,7 @@ class _AuthDialogState extends State<AuthDialog> {
                       isError
                           ? Icons.error_outline_rounded
                           : Icons.check_circle_outline_rounded,
-                      color: Colors.white,
+                      color: AppTheme.textOnPrimary,
                       size: 20,
                     ),
                     const SizedBox(width: 10),
@@ -113,7 +113,7 @@ class _AuthDialogState extends State<AuthDialog> {
                       child: Text(
                         message,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: AppTheme.textOnPrimary,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -123,7 +123,7 @@ class _AuthDialogState extends State<AuthDialog> {
                       onTap: () => entry.remove(),
                       child: const Icon(
                         Icons.close_rounded,
-                        color: Colors.white70,
+                        color: AppTheme.textOnDarkMuted,
                         size: 18,
                       ),
                     ),
@@ -148,27 +148,35 @@ class _AuthDialogState extends State<AuthDialog> {
     setState(() => _isLoading = true);
 
     try {
-      final Map<String, dynamic> result;
       if (_mode == AuthMode.login) {
-        result = await _authDatasource.login(
+        final result = await _authDatasource.login(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
+        if (!mounted) return;
+        Navigator.of(context).pop();
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => AppShell(user: result)),
+        );
       } else {
-        result = await _authDatasource.register(
+        await _authDatasource.register(
           fullName: _nameController.text.trim(),
           businessName: _businessController.text.trim(),
           email: _emailController.text.trim(),
           password: _passwordController.text,
           role: _selectedRole,
         );
+        if (!mounted) return;
+        final messenger = ScaffoldMessenger.of(context);
+        Navigator.of(context).pop();
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Registration successful! Please log in to continue.',
+            ),
+          ),
+        );
       }
-
-      if (!mounted) return;
-      Navigator.of(context).pop();
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => AppShell(user: result)),
-      );
     } catch (e) {
       if (!mounted) return;
       _showBottomPopup(
@@ -185,7 +193,7 @@ class _AuthDialogState extends State<AuthDialog> {
     final isLogin = _mode == AuthMode.login;
 
     return Dialog(
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppTheme.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
@@ -197,7 +205,7 @@ class _AuthDialogState extends State<AuthDialog> {
             border: Border.all(color: AppTheme.borderLight),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.14),
+                color: AppTheme.textDark.withValues(alpha: 0.14),
                 blurRadius: 36,
                 offset: const Offset(0, 16),
               ),
@@ -253,7 +261,7 @@ class _AuthDialogState extends State<AuthDialog> {
                                 borderRadius: BorderRadius.circular(8),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF0F172A)
+                                    color: AppTheme.textDark
                                         .withValues(alpha: 0.08),
                                     blurRadius: 8,
                                     offset: const Offset(0, 2),
@@ -278,7 +286,7 @@ class _AuthDialogState extends State<AuthDialog> {
 
                   Text(
                     isLogin ? 'Welcome back' : 'Create your account',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.textDark,
@@ -289,7 +297,7 @@ class _AuthDialogState extends State<AuthDialog> {
                     isLogin
                         ? 'Sign in to manage your inventory, sales, and purchasing.'
                         : 'Set up your lightweight ERP workspace in under a minute.',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppTheme.textMuted,
                     ),
@@ -447,7 +455,7 @@ class _AuthDialogState extends State<AuthDialog> {
                       onPressed: _isLoading ? null : _submit,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryBlue,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppTheme.textOnPrimary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -459,7 +467,7 @@ class _AuthDialogState extends State<AuthDialog> {
                               height: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2.2,
-                                color: Colors.white,
+                                color: AppTheme.textOnPrimary,
                               ),
                             )
                           : Text(
@@ -475,33 +483,7 @@ class _AuthDialogState extends State<AuthDialog> {
                   const SizedBox(height: 14),
 
                   // Footer Switch Link
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        isLogin
-                            ? "Don't have an account? "
-                            : 'Already have an account? ',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppTheme.textMuted,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () => _switchMode(
-                          isLogin ? AuthMode.signup : AuthMode.login,
-                        ),
-                        child: Text(
-                          isLogin ? 'Sign Up' : 'Login',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.primaryBlue,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  
                 ],
               ),
             ),
@@ -535,7 +517,7 @@ class _AuthDialogState extends State<AuthDialog> {
   Widget _label(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w700,
         color: AppTheme.textDark,
@@ -557,7 +539,7 @@ class _AuthDialogState extends State<AuthDialog> {
       obscureText: obscureText,
       keyboardType: keyboardType,
       validator: validator,
-      style: const TextStyle(fontSize: 14, color: AppTheme.textDark),
+      style: TextStyle(fontSize: 14, color: AppTheme.textDark),
       decoration: _inputDecoration(hint: hint, icon: icon, suffix: suffix),
     );
   }
@@ -569,19 +551,19 @@ class _AuthDialogState extends State<AuthDialog> {
   }) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
+      hintStyle: TextStyle(fontSize: 13.5, color: AppTheme.textSubtle),
       prefixIcon: Icon(icon, size: 18, color: AppTheme.textMuted),
       suffixIcon: suffix,
       filled: true,
-      fillColor: const Color(0xFFF8FAFC),
+      fillColor: AppTheme.surfaceAlt,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppTheme.borderLight),
+        borderSide: BorderSide(color: AppTheme.borderLight),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppTheme.borderLight),
+        borderSide: BorderSide(color: AppTheme.borderLight),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
@@ -589,7 +571,7 @@ class _AuthDialogState extends State<AuthDialog> {
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFFDC2626)),
+        borderSide: const BorderSide(color: AppTheme.danger),
       ),
     );
   }

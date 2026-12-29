@@ -51,7 +51,7 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 3000),
+      duration: const Duration(milliseconds: 4000),
     );
 
     widget.scrollController?.addListener(_checkVisibility);
@@ -79,6 +79,7 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
     // Trigger once the top of the section enters the lower 85% of the screen
     if (position.dy < viewportHeight * 0.5) {
       _hasAnimated = true;
+      widget.scrollController?.removeListener(_checkVisibility);
       _controller.forward();
     }
   }
@@ -136,7 +137,7 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
                     border: Border.all(color: AppTheme.borderLight),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+                        color: AppTheme.textDark.withValues(alpha: 0.03),
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
@@ -153,11 +154,12 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
                             child: Image.asset(
                               'assets/images/${item.$1}',
                               fit: BoxFit.cover,
+                                cacheWidth: 640,
                               alignment: Alignment.center,
-                              errorBuilder: (_, _, _) => Center(
+                              errorBuilder: (_, __, ___) => Center(
                                 child: Text(
                                   'Illustration: ${item.$1}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppTheme.textMuted,
                                   ),
                                 ),
@@ -169,7 +171,7 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
                       const SizedBox(height: 16),
                       Text(
                         item.$2,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: AppTheme.textDark,
@@ -178,7 +180,7 @@ class _WorkflowBenefitsSectionState extends State<WorkflowBenefitsSection>
                       const SizedBox(height: 6),
                       Text(
                         item.$3,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppTheme.textMuted,
                           height: 1.45,

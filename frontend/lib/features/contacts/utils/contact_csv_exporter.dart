@@ -15,7 +15,7 @@ class ContactCsvExporter {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('No contacts to export.'),
-          backgroundColor: Color(0xFFDC2626),
+          backgroundColor: AppTheme.danger,
         ),
       );
       return;
@@ -84,7 +84,7 @@ class ContactCsvExporter {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Export failed: $e'),
-          backgroundColor: const Color(0xFFDC2626),
+          backgroundColor: AppTheme.danger,
         ),
       );
     }

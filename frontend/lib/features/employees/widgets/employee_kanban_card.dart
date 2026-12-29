@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/fullscreen_image_viewer.dart';
 import '../models/employee_model.dart';
 
 class EmployeeAvatar extends StatelessWidget {
@@ -46,7 +47,7 @@ class EmployeeAvatar extends StatelessWidget {
       child: Text(
         _initials(name),
         style: TextStyle(
-          color: Colors.white,
+          color: AppTheme.surface,
           fontSize: fontSize,
           fontWeight: FontWeight.w700,
         ),
@@ -58,34 +59,47 @@ class EmployeeAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final url = avatarUrl?.trim() ?? '';
     Widget content = _fallback();
+    ImageProvider? previewProvider;
 
     if (url.startsWith('data:image')) {
       final commaIndex = url.indexOf(',');
       if (commaIndex != -1) {
         try {
           final bytes = base64Decode(url.substring(commaIndex + 1));
+          previewProvider = MemoryImage(bytes);
           content = Image.memory(
             bytes,
             width: width,
             height: height,
             fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => _fallback(),
+            errorBuilder: (_, __, ___) => _fallback(),
           );
         } catch (_) {
           content = _fallback();
         }
       }
     } else if (url.startsWith('http')) {
+      previewProvider = NetworkImage(url);
       content = Image.network(
         url,
         width: width,
         height: height,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => _fallback(),
+        errorBuilder: (_, __, ___) => _fallback(),
       );
     }
 
-    return ClipRRect(borderRadius: borderRadius, child: content);
+    final clipped = ClipRRect(borderRadius: borderRadius, child: content);
+    if (previewProvider == null) return clipped;
+
+    return GestureDetector(
+      onTap: () => FullscreenImageViewer.open(
+        context,
+        imageProvider: previewProvider!,
+        title: name,
+      ),
+      child: clipped,
+    );
   }
 }
 
@@ -140,7 +154,7 @@ class EmployeeKanbanCard extends StatelessWidget {
                       employee.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.textDark,
@@ -201,7 +215,7 @@ class EmployeeKanbanCard extends StatelessWidget {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+              style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
             ),
           ),
         ],

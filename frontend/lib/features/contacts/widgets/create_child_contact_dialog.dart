@@ -58,7 +58,7 @@ class _CreateChildContactDialogState extends State<CreateChildContactDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please choose an image smaller than 2 MB.'),
-          backgroundColor: Color(0xFFDC2626),
+          backgroundColor: AppTheme.danger,
         ),
       );
       return;
@@ -75,7 +75,7 @@ class _CreateChildContactDialogState extends State<CreateChildContactDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please enter a name.'),
-          backgroundColor: Color(0xFFDC2626),
+          backgroundColor: AppTheme.danger,
         ),
       );
       return;
@@ -117,7 +117,7 @@ class _CreateChildContactDialogState extends State<CreateChildContactDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString().replaceFirst('Exception: ', '')),
-          backgroundColor: const Color(0xFFDC2626),
+          backgroundColor: AppTheme.danger,
         ),
       );
     } finally {
@@ -128,7 +128,7 @@ class _CreateChildContactDialogState extends State<CreateChildContactDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.textOnPrimary,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       child: SizedBox(
         width: 680,
@@ -138,12 +138,12 @@ class _CreateChildContactDialogState extends State<CreateChildContactDialog> {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: AppTheme.borderLight)),
               ),
               child: Row(
                 children: [
-                  const Text(
+                  Text(
                     'Create Contact',
                     style: TextStyle(
                       fontSize: 16,
@@ -183,7 +183,7 @@ class _CreateChildContactDialogState extends State<CreateChildContactDialog> {
                                 border: Border.all(
                                   color: selected
                                       ? AppTheme.primaryBlue
-                                      : const Color(0xFFCBD5E1),
+                                      : AppTheme.borderStrong,
                                   width: selected ? 5 : 1.5,
                                 ),
                               ),
@@ -224,7 +224,7 @@ class _CreateChildContactDialogState extends State<CreateChildContactDialog> {
                                 : null,
                           ),
                           child: _imageBytes == null
-                              ? const Icon(
+                              ? Icon(
                                   Icons.person_outline_rounded,
                                   size: 46,
                                   color: AppTheme.textMuted,
@@ -241,9 +241,9 @@ class _CreateChildContactDialogState extends State<CreateChildContactDialog> {
                               controller: _nameCtrl,
                               style: const TextStyle(
                                   fontSize: 18, fontWeight: FontWeight.w500),
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 hintText: 'e.g. Abebe Kebede',
-                                hintStyle: TextStyle(color: Color(0xFF94A3B8)),
+                                hintStyle: TextStyle(color: AppTheme.textSubtle),
                                 isDense: true,
                                 border: InputBorder.none,
                               ),
@@ -277,10 +277,10 @@ class _CreateChildContactDialogState extends State<CreateChildContactDialog> {
                         child: TextField(
                           controller: _notesCtrl,
                           maxLines: 3,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             hintText: 'Internal notes...',
                             hintStyle: TextStyle(
-                                color: Color(0xFF94A3B8), fontSize: 13),
+                                color: AppTheme.textSubtle, fontSize: 13),
                             isDense: true,
                             border: InputBorder.none,
                           ),
@@ -293,7 +293,7 @@ class _CreateChildContactDialogState extends State<CreateChildContactDialog> {
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: AppTheme.borderLight)),
               ),
               child: Row(
@@ -302,7 +302,7 @@ class _CreateChildContactDialogState extends State<CreateChildContactDialog> {
                     onPressed: _saving ? null : () => _save(closeAfter: true),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryBlue,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppTheme.textOnPrimary,
                     ),
                     child: const Text('Save & Close'),
                   ),
@@ -311,7 +311,7 @@ class _CreateChildContactDialogState extends State<CreateChildContactDialog> {
                     onPressed: _saving ? null : () => _save(closeAfter: false),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryBlue,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppTheme.textOnPrimary,
                     ),
                     child: const Text('Save & New'),
                   ),
@@ -341,7 +341,7 @@ class _CreateChildContactDialogState extends State<CreateChildContactDialog> {
             decoration: InputDecoration(
               hintText: hint,
               hintStyle:
-                  const TextStyle(color: Color(0xFF94A3B8), fontSize: 13.5),
+                  TextStyle(color: AppTheme.textSubtle, fontSize: 13.5),
               isDense: true,
               border: InputBorder.none,
             ),

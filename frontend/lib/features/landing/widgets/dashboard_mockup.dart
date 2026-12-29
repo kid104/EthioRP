@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/ethiorp_logo_text.dart';
@@ -16,7 +16,7 @@ class DashboardMockup extends StatelessWidget {
         border: Border.all(color: AppTheme.borderLight),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.08),
+            color: AppTheme.textDark.withValues(alpha: 0.08),
             blurRadius: 36,
             offset: const Offset(0, 18),
           ),
@@ -29,7 +29,7 @@ class DashboardMockup extends StatelessWidget {
           if (isDesktop) _buildSidebar(),
           Expanded(
             child: Container(
-              color: const Color(0xFFF8FAFC),
+              color: AppTheme.surfaceAlt,
               child: Column(
                 children: [
                   _buildTopBar(),
@@ -74,8 +74,8 @@ class DashboardMockup extends StatelessWidget {
 
     return Container(
       width: 215,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppTheme.textOnPrimary,
         border: Border(right: BorderSide(color: AppTheme.borderLight)),
       ),
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
@@ -120,21 +120,21 @@ class DashboardMockup extends StatelessWidget {
             ),
             child: const Row(
               children: [
-                Icon(Icons.grid_view_rounded, size: 16, color: Colors.white),
+                Icon(Icons.grid_view_rounded, size: 16, color: AppTheme.textOnPrimary),
                 SizedBox(width: 10),
                 Text(
                   'Dashboard',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppTheme.textOnPrimary,
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 16),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Text(
               'YOUR MODULES',
@@ -152,7 +152,7 @@ class DashboardMockup extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6.5),
               child: Row(
                 children: [
-                  Icon(m.$1, size: 15, color: const Color(0xFF64748B)),
+                  Icon(m.$1, size: 15, color: AppTheme.textMuted),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -180,42 +180,42 @@ class DashboardMockup extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(18, 14, 18, 0),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.textOnPrimary,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppTheme.borderLight),
       ),
       child: Row(
         children: [
-          const Icon(Icons.search_rounded, size: 17, color: AppTheme.textMuted),
+          Icon(Icons.search_rounded, size: 17, color: AppTheme.textMuted),
           const SizedBox(width: 8),
-          const Expanded(
+          Expanded(
             child: Text(
               'Search (Ctrl+/)',
               style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
             ),
           ),
-          const Icon(
+          Icon(
             Icons.translate_rounded,
             size: 16,
-            color: Color(0xFF475569),
+            color: AppTheme.textSecondary,
           ),
           const SizedBox(width: 12),
-          const Icon(
+          Icon(
             Icons.grid_view_outlined,
             size: 16,
-            color: Color(0xFF475569),
+            color: AppTheme.textSecondary,
           ),
           const SizedBox(width: 12),
-          const Icon(
+          Icon(
             Icons.light_mode_outlined,
             size: 16,
-            color: Color(0xFF475569),
+            color: AppTheme.textSecondary,
           ),
           const SizedBox(width: 12),
-          const Icon(
+          Icon(
             Icons.notifications_none_rounded,
             size: 17,
-            color: Color(0xFF475569),
+            color: AppTheme.textSecondary,
           ),
           const SizedBox(width: 12),
           CircleAvatar(
@@ -242,31 +242,31 @@ class DashboardMockup extends StatelessWidget {
         'Revenue',
         'ETB 896,456',
         Icons.account_balance_wallet_outlined,
-        const Color(0xFF0EA5E9),
+        AppTheme.infoSky,
       ),
       (
         'Sales Orders',
         '10,962',
         Icons.shopping_cart_outlined,
-        const Color(0xFF2563EB),
+        AppTheme.accentBlue,
       ),
       (
         'Pending Invoices',
         '956',
         Icons.receipt_long_outlined,
-        const Color(0xFFF59E0B),
+        AppTheme.amber,
       ),
       (
         'Pending Deliveries',
         '789',
         Icons.local_shipping_outlined,
-        const Color(0xFF10B981),
+        AppTheme.successBright,
       ),
       (
         'Inventory Items',
         '6.4K',
         Icons.inventory_2_outlined,
-        const Color(0xFF6366F1),
+        AppTheme.indigo,
       ),
     ];
 
@@ -300,7 +300,7 @@ class DashboardMockup extends StatelessWidget {
                     ),
                     child: Icon(k.$3, size: 15, color: k.$4),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.more_vert_rounded,
                     size: 15,
                     color: AppTheme.textMuted,
@@ -312,7 +312,7 @@ class DashboardMockup extends StatelessWidget {
                 children: [
                   Text(
                     k.$1,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10.5,
                       color: AppTheme.textMuted,
                     ),
@@ -320,7 +320,7 @@ class DashboardMockup extends StatelessWidget {
                   ),
                   Text(
                     k.$2,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.textDark,
@@ -401,7 +401,7 @@ class DashboardMockup extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'Total Revenue',
               style: TextStyle(
                 fontSize: 13.5,
@@ -413,7 +413,7 @@ class DashboardMockup extends StatelessWidget {
               children: [
                 _legendDot(AppTheme.primaryBlue, '2025'),
                 const SizedBox(width: 10),
-                _legendDot(const Color(0xFF38BDF8), '2024'),
+                _legendDot(AppTheme.infoSkyLight, '2024'),
               ],
             ),
           ],
@@ -441,14 +441,14 @@ class DashboardMockup extends StatelessWidget {
                     width: 8,
                     height: 44 * d.$3,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF38BDF8),
+                      color: AppTheme.infoSkyLight,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     d.$1,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       color: AppTheme.textMuted,
                     ),
@@ -473,7 +473,7 @@ class DashboardMockup extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(fontSize: 10.5, color: AppTheme.textMuted),
+          style: TextStyle(fontSize: 10.5, color: AppTheme.textMuted),
         ),
       ],
     );
@@ -514,7 +514,7 @@ class DashboardMockup extends StatelessWidget {
                 color: AppTheme.primaryBlue,
               ),
             ),
-            const Column(
+            Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
@@ -534,7 +534,7 @@ class DashboardMockup extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        const Text(
+        Text(
           '62% Company Growth',
           style: TextStyle(
             fontSize: 11,
@@ -543,7 +543,7 @@ class DashboardMockup extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        const Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
@@ -575,12 +575,12 @@ class DashboardMockup extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
-        const Text(
+        Text(
           'Total Income',
           style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
         ),
         const SizedBox(height: 2),
-        const Text(
+        Text(
           'ETB 459.1k',
           style: TextStyle(
             fontSize: 18,
@@ -595,7 +595,7 @@ class DashboardMockup extends StatelessWidget {
           child: CustomPaint(painter: _AreaCurvePainter()),
         ),
         const SizedBox(height: 6),
-        const Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
@@ -636,7 +636,7 @@ class DashboardMockup extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: active ? AppTheme.primaryBlue : Colors.transparent,
+        color: active ? AppTheme.primaryBlue : AppTheme.transparent,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -644,7 +644,7 @@ class DashboardMockup extends StatelessWidget {
         style: TextStyle(
           fontSize: 9.5,
           fontWeight: FontWeight.w700,
-          color: active ? Colors.white : AppTheme.textMuted,
+          color: active ? AppTheme.textOnPrimary : AppTheme.textMuted,
         ),
       ),
     );
@@ -658,13 +658,13 @@ class DashboardMockup extends StatelessWidget {
           'Telebirr Transfer',
           'ETB +12,400',
           Icons.account_balance_wallet_rounded,
-          const Color(0xFF0EA5E9),
+          AppTheme.infoSky,
         ),
         (
           'CBE Invoice #104',
           'ETB +48,250',
           Icons.receipt_rounded,
-          const Color(0xFF10B981),
+          AppTheme.successBright,
         ),
       ]),
       _miniListCard('Top Products by Sales', [
@@ -678,7 +678,7 @@ class DashboardMockup extends StatelessWidget {
           'Cooking Oil 5L',
           'ETB 54,120',
           Icons.local_grocery_store_rounded,
-          const Color(0xFFF59E0B),
+          AppTheme.amber,
         ),
       ]),
       _miniListCard('Top Products by Volume', [
@@ -686,7 +686,7 @@ class DashboardMockup extends StatelessWidget {
           'Wheat Flour 25kg',
           '1,240 Units',
           Icons.inventory_2_rounded,
-          const Color(0xFF6366F1),
+          AppTheme.indigo,
         ),
         (
           'Coffee Beans 1kg',
@@ -735,7 +735,7 @@ class DashboardMockup extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.textDark,
@@ -743,7 +743,7 @@ class DashboardMockup extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.more_vert_rounded,
                 size: 14,
                 color: AppTheme.textMuted,
@@ -768,7 +768,7 @@ class DashboardMockup extends StatelessWidget {
                   Expanded(
                     child: Text(
                       r.$1,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textDark,
@@ -795,7 +795,7 @@ class DashboardMockup extends StatelessWidget {
 
   BoxDecoration _cardDecoration() {
     return BoxDecoration(
-      color: Colors.white,
+      color: AppTheme.textOnPrimary,
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: AppTheme.borderLight),
     );

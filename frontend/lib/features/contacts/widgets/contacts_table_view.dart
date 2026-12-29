@@ -23,7 +23,7 @@ class ContactsTableView extends StatelessWidget {
           ? const Color(0xFF84A93C)
           : AppTheme.primaryBlue.withValues(alpha: 0.15),
       backgroundImage: provider,
-      onBackgroundImageError: provider != null ? (_, _) {} : null,
+      onBackgroundImageError: provider != null ? (_, __) {} : null,
       child: provider != null
           ? null
           : Text(
@@ -32,7 +32,7 @@ class ContactsTableView extends StatelessWidget {
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 color: c.contactType == 'COMPANY'
-                    ? Colors.white
+                    ? AppTheme.textOnPrimary
                     : AppTheme.primaryBlue,
               ),
             ),
@@ -61,7 +61,7 @@ class ContactsTableView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
+      color: AppTheme.surface,
       width: double.infinity,
       height: double.infinity,
       child: LayoutBuilder(
@@ -130,11 +130,11 @@ class ContactsTableView extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (!c.active)
-                                _tagBadge('Archived', const Color(0xFFDC2626)),
+                                _tagBadge('Archived', AppTheme.danger),
                               if (c.isCustomer)
-                                _tagBadge('Customer', const Color(0xFF2563EB)),
+                                _tagBadge('Customer', AppTheme.accentBlue),
                               if (c.isSupplier)
-                                _tagBadge('Supplier', const Color(0xFFD97706)),
+                                _tagBadge('Supplier', AppTheme.warning),
                             ],
                           ),
                         ),

@@ -20,7 +20,7 @@ class ContactSection extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 1120),
           child: Column(
             children: [
-              const Text(
+              Text(
                 'Get in Touch',
                 style: TextStyle(
                   fontSize: 30,
@@ -29,7 +29,7 @@ class ContactSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Ready to transform your business? Let\'s discuss how EthioRP can streamline your operations.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppTheme.textMuted, fontSize: 15),
@@ -58,12 +58,12 @@ class ContactSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.textOnPrimary,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppTheme.borderLight),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+            color: AppTheme.textDark.withValues(alpha: 0.04),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
@@ -72,7 +72,7 @@ class ContactSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Send us a message',
             style: TextStyle(
               fontSize: 24,
@@ -90,7 +90,7 @@ class ContactSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Full Name',
                       style: TextStyle(
                         fontSize: 13.5,
@@ -108,7 +108,7 @@ class ContactSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Email ID',
                       style: TextStyle(
                         fontSize: 13.5,
@@ -126,7 +126,7 @@ class ContactSection extends StatelessWidget {
           const SizedBox(height: 18),
 
           // Mobile Number with Prefix Box
-          const Text(
+          Text(
             'Mobile Number',
             style: TextStyle(
               fontSize: 13.5,
@@ -143,11 +143,11 @@ class ContactSection extends StatelessWidget {
                 height: 44,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: AppTheme.surfaceAlt,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: AppTheme.borderLight),
                 ),
-                child: const Text(
+                child: Text(
                   '+251',
                   style: TextStyle(
                     fontSize: 14,
@@ -163,7 +163,7 @@ class ContactSection extends StatelessWidget {
           const SizedBox(height: 18),
 
           // Message Box
-          const Text(
+          Text(
             'Message',
             style: TextStyle(
               fontSize: 13.5,
@@ -186,13 +186,13 @@ class ContactSection extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: AppTheme.textOnPrimary,
                 ),
               ),
               label: const Icon(
                 Icons.send_rounded,
                 size: 16,
-                color: Colors.white,
+                color: AppTheme.textOnPrimary,
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryBlue,
@@ -213,23 +213,23 @@ class ContactSection extends StatelessWidget {
       height: maxLines == 1 ? 44 : null,
       child: TextField(
         maxLines: maxLines,
-        style: const TextStyle(fontSize: 14, color: AppTheme.textDark),
+        style: TextStyle(fontSize: 14, color: AppTheme.textDark),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
+          hintStyle: TextStyle(fontSize: 13.5, color: AppTheme.textSubtle),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 14,
             vertical: 12,
           ),
           filled: true,
-          fillColor: const Color(0xFFF8FAFC),
+          fillColor: AppTheme.surfaceAlt,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: AppTheme.borderLight),
+            borderSide: BorderSide(color: AppTheme.borderLight),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: AppTheme.borderLight),
+            borderSide: BorderSide(color: AppTheme.borderLight),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
@@ -247,7 +247,7 @@ class ContactSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Let\'s start a conversation',
           style: TextStyle(
             fontSize: 18,
@@ -288,7 +288,7 @@ class ContactSection extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: AppTheme.textDark,
                 ),
@@ -296,7 +296,7 @@ class ContactSection extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppTheme.textMuted,
                   fontSize: 13.5,
                 ),

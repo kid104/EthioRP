@@ -91,4 +91,12 @@ class ContactsDatasource {
       throw Exception('Failed to restore contact (${response.statusCode}).');
     }
   }
+  Future<void> deleteContactPermanently(int id) async {
+    final res = await http.delete(Uri.parse('$_base/$id/permanent'));
+    if (res.statusCode != 200 && res.statusCode != 204) {
+      throw Exception(
+        'Failed to delete contact permanently (${res.statusCode})',
+      );
+    }
+  }
 }
