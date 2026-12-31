@@ -33,6 +33,7 @@ public class AppModuleService {
         DEFAULT_STATES.put("settings", false);
         DEFAULT_STATES.put("reports", false);
         DEFAULT_STATES.put("users_roles", false);
+        DEFAULT_STATES.put("products", true);
         DEFAULT_STATES.put("project", false);
     }
 
