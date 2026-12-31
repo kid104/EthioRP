@@ -1,0 +1,7 @@
+package com.example.backend.modules.workflows.controller;
+import com.example.backend.modules.workflows.entity.PosSession; import com.example.backend.modules.workflows.repository.PosSessionRepository; import org.springframework.http.*; import org.springframework.web.bind.annotation.*; import org.springframework.web.server.ResponseStatusException; import java.util.*;
+@RestController @RequestMapping("/api/pos/sessions") @CrossOrigin(origins="*") public class PosSessionController { private final PosSessionRepository repo; public PosSessionController(PosSessionRepository r){repo=r;}
+@GetMapping public List<PosSession> list(){return repo.findAllByOrderByIdDesc();}
+@PostMapping public PosSession open(@RequestBody PosSession s){if(s.getName()==null||s.getName().isBlank())throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Session name is required");s.setId(null);s.setState("OPEN");s.setOpenedAt(java.time.LocalDateTime.now());return repo.save(s);}
+@PostMapping("/{id}/close") public PosSession close(@PathVariable Long id,@RequestBody Map<String,Object> body){PosSession s=repo.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));if(!"OPEN".equals(s.getState()))throw new ResponseStatusException(HttpStatus.CONFLICT,"Only open sessions can be closed");Object v=body.get("closingBalance");if(v instanceof Number n)s.setClosingBalance(new java.math.BigDecimal(n.toString()));s.setState("CLOSED");s.setClosedAt(java.time.LocalDateTime.now());return repo.save(s);}
+}

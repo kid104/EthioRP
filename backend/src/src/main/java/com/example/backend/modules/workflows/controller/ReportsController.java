@@ -1,0 +1,7 @@
+package com.example.backend.modules.workflows.controller;
+import com.example.backend.modules.workflows.repository.*; import org.springframework.web.bind.annotation.*; import java.util.*; import java.math.BigDecimal;
+@RestController @RequestMapping("/api/reports") @CrossOrigin(origins="*") public class ReportsController {
+ private final CrmOpportunityRepository crm; private final SalesOrderRepository sales; private final PurchaseOrderRepository purchase; private final PosOrderRepository pos; private final ManufacturingOrderRepository manufacturing; private final QualityCheckRepository quality;
+ public ReportsController(CrmOpportunityRepository c,SalesOrderRepository s,PurchaseOrderRepository p,PosOrderRepository po,ManufacturingOrderRepository m,QualityCheckRepository q){crm=c;sales=s;purchase=p;pos=po;manufacturing=m;quality=q;}
+ @GetMapping("/overview") public Map<String,Object> overview(){Map<String,Object> m=new LinkedHashMap<>();m.put("crmOpportunities",crm.count());m.put("salesOrders",sales.count());m.put("purchaseOrders",purchase.count());m.put("posOrders",pos.count());m.put("manufacturingOrders",manufacturing.count());m.put("qualityChecks",quality.count());m.put("salesValue",sales.findAll().stream().map(x->x.getTotalAmount()==null?BigDecimal.ZERO:x.getTotalAmount()).reduce(BigDecimal.ZERO,BigDecimal::add));m.put("purchaseValue",purchase.findAll().stream().map(x->x.getTotalAmount()==null?BigDecimal.ZERO:x.getTotalAmount()).reduce(BigDecimal.ZERO,BigDecimal::add));return m;}
+}

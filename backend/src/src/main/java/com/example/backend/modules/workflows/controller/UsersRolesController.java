@@ -1,0 +1,7 @@
+package com.example.backend.modules.workflows.controller;
+import com.example.backend.modules.users.entity.User; import com.example.backend.modules.users.entity.Role; import com.example.backend.modules.users.repository.UserRepository; import org.springframework.http.*; import org.springframework.web.bind.annotation.*; import org.springframework.web.server.ResponseStatusException; import java.util.*;
+@RestController @RequestMapping("/api/admin/users") @CrossOrigin(origins="*") public class UsersRolesController { private final UserRepository repo; public UsersRolesController(UserRepository r){repo=r;}
+ private Map<String,Object> safe(User u){Map<String,Object> m=new LinkedHashMap<>();m.put("id",u.getId());m.put("fullName",u.getFullName());m.put("businessName",u.getBusinessName());m.put("email",u.getEmail());m.put("role",u.getRole().name());m.put("createdAt",u.getCreatedAt());return m;}
+ @GetMapping public List<Map<String,Object>> list(){return repo.findAll().stream().map(this::safe).toList();}
+ @PatchMapping("/{id}/role") public Map<String,Object> role(@PathVariable Long id,@RequestBody Map<String,String> body){User u=repo.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));try{u.setRole(Role.valueOf(body.getOrDefault("role","").toUpperCase(Locale.ROOT)));}catch(Exception e){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Role must be OWNER, MANAGER or STAFF");}return safe(repo.save(u));}
+}

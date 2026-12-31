@@ -9,7 +9,7 @@ import java.util.*;
 
 @Service
 public class ErpRecordService {
- private static final Set<String> MODULES=Set.of("crm","sales","purchase","invoicing","accounting","point_of_sale","expenses","manufacturing","quality","reports","settings","users_roles");
+ private static final Set<String> MODULES=Set.of("crm","sales","purchase","invoicing","point_of_sale","expenses","manufacturing","quality","reports","settings","users_roles");
  private final ErpRecordRepository repo;
  public ErpRecordService(ErpRecordRepository repo){this.repo=repo;}
  private String key(String raw){String k=raw==null?"":raw.trim().toLowerCase(Locale.ROOT); if(!MODULES.contains(k)) throw new IllegalArgumentException("Unsupported ERP module: "+k); return k;}
